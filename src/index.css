@@ -51,6 +51,84 @@
   --nx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Theme Variant: Midnight (Deep Sapphire-Slate Architectural) */
+:root[data-theme='midnight'] {
+  --nx-raw-950: #050811;
+  --nx-raw-900: #090e1a;
+  --nx-raw-850: #0d1323;
+  --nx-raw-800: #121a2e;
+  --nx-raw-750: #18223a;
+  --nx-raw-700: #212e4d;
+
+  --nx-border-hairline: rgba(148, 185, 255, 0.11);
+  --nx-border-subtle: rgba(148, 185, 255, 0.16);
+  --nx-border-strong: rgba(186, 214, 255, 0.3);
+
+  --nx-text-primary: #f1f5fb;
+  --nx-text-secondary: #a7b4cc;
+  --nx-text-muted: #7f90ae;
+}
+
+/* Theme Variant: High Contrast (Pure OLED + Crisp Borders for WCAG AAA Clarity) */
+:root[data-theme='high_contrast'] {
+  --nx-raw-950: #000000;
+  --nx-raw-900: #030305;
+  --nx-raw-850: #060609;
+  --nx-raw-800: #0c0c10;
+  --nx-raw-750: #14141b;
+  --nx-raw-700: #1e1e28;
+
+  --nx-border-hairline: rgba(255, 255, 255, 0.19);
+  --nx-border-subtle: rgba(255, 255, 255, 0.28);
+  --nx-border-strong: rgba(255, 255, 255, 0.48);
+
+  --nx-text-primary: #ffffff;
+  --nx-text-secondary: #d4d4e0;
+  --nx-text-muted: #a6a6b8;
+}
+
+/* Propagate active theme surfaces across utility-styled chrome panes cleanly */
+:root[data-theme='midnight'] .bg-\[\#060608\],
+:root[data-theme='high_contrast'] .bg-\[\#060608\] {
+  background-color: var(--nx-bg-shell);
+}
+
+:root[data-theme='midnight'] .bg-\[\#0A0A0D\],
+:root[data-theme='high_contrast'] .bg-\[\#0A0A0D\] {
+  background-color: var(--nx-bg-sidebar);
+}
+
+:root[data-theme='midnight'] .bg-\[\#0E0E12\],
+:root[data-theme='high_contrast'] .bg-\[\#0E0E12\] {
+  background-color: var(--nx-bg-canvas);
+}
+
+:root[data-theme='midnight'] .bg-\[\#101015\],
+:root[data-theme='midnight'] .bg-\[\#121217\],
+:root[data-theme='midnight'] .bg-\[\#131318\],
+:root[data-theme='high_contrast'] .bg-\[\#101015\],
+:root[data-theme='high_contrast'] .bg-\[\#121217\],
+:root[data-theme='high_contrast'] .bg-\[\#131318\] {
+  background-color: var(--nx-bg-surface);
+}
+
+:root[data-theme='midnight'] .bg-\[\#16161C\],
+:root[data-theme='midnight'] .bg-\[\#1A1A22\],
+:root[data-theme='high_contrast'] .bg-\[\#16161C\],
+:root[data-theme='high_contrast'] .bg-\[\#1A1A22\] {
+  background-color: var(--nx-bg-elevated);
+}
+
+:root[data-theme='midnight'] .nx-glass-bar {
+  background: rgba(13, 19, 35, 0.92);
+  border-color: var(--nx-border-subtle);
+}
+
+:root[data-theme='high_contrast'] .nx-glass-bar {
+  background: rgba(6, 6, 9, 0.96);
+  border-color: var(--nx-border-subtle);
+}
+
 /*
  * Must stay inside the `base` layer: an unlayered rule beats every Tailwind utility, which
  * silently turns `border-transparent`, `border-[#F87171]` etc. into this hairline grey.

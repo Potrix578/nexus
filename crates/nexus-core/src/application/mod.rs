@@ -122,6 +122,73 @@ impl NexusApplication {
         Ok(saved)
     }
 
+    pub fn export_backup(&self) -> NexusResult<NexusBackupBundle> {
+        let settings = self.settings.get();
+        let agent_profiles = self.db.list_agent_profiles()?;
+        let prompt_templates = self.db.list_prompt_templates()?;
+        Ok(NexusBackupBundle {
+            version: 1,
+            exported_at: Utc::now(),
+            settings,
+            agent_profiles,
+            prompt_templates,
+        })
+    }
+
+    pub fn import_backup(&self, bundle: NexusBackupBundle) -> NexusResult<ImportBackupReport> {
+        if bundle.version == 0 || bundle.version > 2 {
+            return Err(NexusError::Validation(format!(
+                "unsupported NEXUS backup version: {}",
+                bundle.version
+            )));
+        }
+        self.update_settings(bundle.settings)?;
+
+        let mut imported_agents = 0usize;
+        for mut profile in bundle.agent_profiles {
+            if profile.display_name.trim().is_empty() {
+                continue;
+            }
+            if profile.id.trim().is_empty() {
+                profile.id = Uuid::new_v4().to_string();
+            }
+            profile.display_name = profile.display_name.trim().to_string();
+            profile.updated_at = Utc::now();
+            self.db.upsert_agent_profile(&profile)?;
+            imported_agents += 1;
+        }
+
+        let mut imported_prompts = 0usize;
+        for mut tpl in bundle.prompt_templates {
+            if tpl.title.trim().is_empty() || tpl.body.trim().is_empty() {
+                continue;
+            }
+            if tpl.id.trim().is_empty() {
+                tpl.id = Uuid::new_v4().to_string();
+            }
+            tpl.title = tpl.title.trim().to_string();
+            tpl.body = tpl.body.trim().to_string();
+            tpl.category = if tpl.category.trim().is_empty() {
+                "custom".to_string()
+            } else {
+                tpl.category.trim().to_lowercase()
+            };
+            tpl.updated_at = Utc::now();
+            self.db.upsert_prompt_template(&tpl)?;
+            imported_prompts += 1;
+        }
+
+        Ok(ImportBackupReport {
+            restored_settings: true,
+            imported_agents,
+            imported_prompts,
+        })
+    }
+
+    pub fn clone_mission(&self, mission_id: &str) -> NexusResult<Mission> {
+        self.missions.clone_mission(mission_id)
+    }
+
     pub async fn detect_agents(&self) -> NexusResult<Vec<DetectedAgent>> {
         let detected = self.agents.detect_all().await?;
         self.events.publish(NexusEvent::AgentDetectionUpdated {
@@ -630,7 +697,159 @@ mod tests {
         let settings = app.settings.get();
         assert!(settings.redact_secrets);
         assert!(!settings.telemetry_enabled);
+        assert_eq!(settings.theme, "obsidian");
 
         app.shutdown().await;
+    }
+
+    #[tokio::test]
+    async fn backup_roundtrip_theme_normalization_and_mission_cloning() {
+        let src_dir = tempdir().unwrap();
+        let app = NexusApplication::initialize(src_dir.path().to_path_buf()).unwrap();
+
+        // 1. Theme normalization
+        let mut s = app.settings.get();
+        s.theme = "MIDNIGHT".to_string();
+        s.terminal_font_size = 15;
+        let saved = app.update_settings(s).unwrap();
+        assert_eq!(saved.theme, "midnight");
+        assert_eq!(saved.terminal_font_size, 15);
+
+        let mut bad = saved.clone();
+        bad.theme = "neon-rainbow".to_string();
+        let fallback = app.update_settings(bad).unwrap();
+        assert_eq!(fallback.theme, "obsidian");
+
+        let mut hc = fallback.clone();
+        hc.theme = "high_contrast".to_string();
+        let hc_saved = app.update_settings(hc).unwrap();
+        assert_eq!(hc_saved.theme, "high_contrast");
+
+        // 2. Custom agent & prompt + backup export/import into fresh database
+        let custom_agent = app
+            .save_agent_profile(SaveAgentProfileInput {
+                id: None,
+                provider: AgentProvider::GenericCli,
+                display_name: "Custom Backup Runner".into(),
+                executable_override: Some("my-cli".into()),
+                default_model: Some("fast-1".into()),
+                default_args: vec!["--flag".into()],
+                env_allowlist: vec!["API_KEY".into()],
+                enabled: true,
+            })
+            .unwrap();
+        let custom_prompt = app
+            .save_prompt_template(SavePromptTemplateInput {
+                id: None,
+                title: "Backup Audit".into(),
+                category: "review".into(),
+                body: "Check all error boundaries.".into(),
+            })
+            .unwrap();
+
+        let bundle = app.export_backup().unwrap();
+        assert_eq!(bundle.version, 1);
+        assert_eq!(bundle.settings.theme, "high_contrast");
+
+        let dst_dir = tempdir().unwrap();
+        let restored_app = NexusApplication::initialize(dst_dir.path().to_path_buf()).unwrap();
+        let report = restored_app.import_backup(bundle).unwrap();
+        assert!(report.restored_settings);
+        assert!(report.imported_agents >= 1);
+        assert!(report.imported_prompts >= 1);
+        assert_eq!(restored_app.settings.get().theme, "high_contrast");
+        assert_eq!(restored_app.settings.get().terminal_font_size, 15);
+        assert!(restored_app
+            .db
+            .list_agent_profiles()
+            .unwrap()
+            .iter()
+            .any(|p| p.id == custom_agent.id && p.display_name == "Custom Backup Runner"));
+        assert!(restored_app
+            .list_prompt_templates()
+            .unwrap()
+            .iter()
+            .any(|p| p.id == custom_prompt.id && p.title == "Backup Audit"));
+
+        // 3. Clone mission preserves tasks, positions, and remapped DAG edges
+        let repo_dir = tempdir().unwrap();
+        let ws = app
+            .workspaces
+            .add_workspace(repo_dir.path().to_str().unwrap(), Some("CloneRepo"))
+            .await
+            .unwrap();
+        let mission = app
+            .missions
+            .create_mission(CreateMissionInput {
+                workspace_id: ws.id,
+                name: "Ship v0.2".into(),
+                description: "DAG cloning test".into(),
+                max_concurrency: Some(4),
+                approval_policy: Some(ApprovalPolicy::AllowIsolatedWorktree),
+                base_branch: Some("main".into()),
+            })
+            .unwrap();
+        let t1 = app
+            .missions
+            .create_task(CreateTaskInput {
+                mission_id: mission.id.clone(),
+                title: "Plan".into(),
+                description: "Draft plan".into(),
+                prompt: "Write a plan".into(),
+                priority: Some(TaskPriority::High),
+                execution_mode: Some(TaskExecutionMode::ReadOnly),
+                agent_profile_id: Some(custom_agent.id.clone()),
+                model_override: Some("fast-1".into()),
+                max_retries: Some(2),
+                retry_backoff_secs: Some(10),
+                timeout_secs: Some(120),
+                approval_mode: Some(TaskApprovalMode::AutoInWorktree),
+                pos_x: Some(120.0),
+                pos_y: Some(60.0),
+            })
+            .unwrap();
+        let t2 = app
+            .missions
+            .create_task(CreateTaskInput {
+                mission_id: mission.id.clone(),
+                title: "Verify".into(),
+                description: "Run checks".into(),
+                prompt: "Run cargo test".into(),
+                priority: None,
+                execution_mode: None,
+                agent_profile_id: None,
+                model_override: None,
+                max_retries: None,
+                retry_backoff_secs: None,
+                timeout_secs: None,
+                approval_mode: None,
+                pos_x: Some(460.0),
+                pos_y: Some(60.0),
+            })
+            .unwrap();
+        app.missions
+            .add_dependency(&mission.id, &t1.id, &t2.id)
+            .unwrap();
+
+        let cloned = app.clone_mission(&mission.id).unwrap();
+        assert_ne!(cloned.id, mission.id);
+        assert_eq!(cloned.name, "Ship v0.2 (Copy)");
+        assert_eq!(cloned.status, MissionStatus::Draft);
+        assert_eq!(cloned.max_concurrency, 4);
+
+        let detail = app.missions.get_mission_detail(&cloned.id).unwrap();
+        assert_eq!(detail.tasks.len(), 2);
+        assert_eq!(detail.dependencies.len(), 1);
+        let cloned_plan = detail.tasks.iter().find(|t| t.title == "Plan").unwrap();
+        let cloned_verify = detail.tasks.iter().find(|t| t.title == "Verify").unwrap();
+        assert_ne!(cloned_plan.id, t1.id);
+        assert_ne!(cloned_verify.id, t2.id);
+        assert_eq!(cloned_plan.pos_x, 120.0);
+        assert_eq!(cloned_plan.agent_profile_id.as_deref(), Some(custom_agent.id.as_str()));
+        assert_eq!(detail.dependencies[0].upstream_task_id, cloned_plan.id);
+        assert_eq!(detail.dependencies[0].downstream_task_id, cloned_verify.id);
+
+        app.shutdown().await;
+        restored_app.shutdown().await;
     }
 }

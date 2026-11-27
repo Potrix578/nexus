@@ -17,6 +17,7 @@ import {
 import {
   collectPaneIds,
   createEmptyWorkbenchState,
+  moveTabBetweenPanes,
   nextLayoutId,
   removePaneNode,
   sanitizeWorkbenchForStorage,
@@ -25,6 +26,7 @@ import {
   workbenchContextKey,
   type ContextWorkbenchState,
   type SplitDirection,
+  type SplitPreset,
   type WorkbenchTab,
 } from '@/features/workbench/layoutTree';
 import type {
@@ -35,16 +37,19 @@ import type {
   ApprovalPolicy,
   ApprovalRequest,
   AppSettings,
+  AppTheme,
   DetectedAgent,
   ExecutionEventRecord,
   ExternalOpenTarget,
   GitContextStatus,
   GitInstallationInfo,
   GitRepoStatus,
+  ImportBackupReport,
   ListeningPortInfo,
   Mission,
   MissionDetail,
   NavSection,
+  NexusBackupBundle,
   NexusEvent,
   PromptTemplate,
   RecoveryReport,
@@ -96,6 +101,14 @@ interface PersistedUiPrefs {
   bottomHeight?: number;
   lastWorkspaceId?: string | null;
   lastWorktreeId?: string | null;
+  theme?: AppTheme;
+}
+
+export function applyDocumentTheme(theme?: string | null): void {
+  if (typeof document === 'undefined') return;
+  const resolved: AppTheme =
+    theme === 'midnight' || theme === 'high_contrast' ? theme : 'obsidian';
+  document.documentElement.dataset.theme = resolved;
 }
 
 function loadUiPrefs(): PersistedUiPrefs {
@@ -121,6 +134,9 @@ function saveUiPrefs(patch: Partial<PersistedUiPrefs>): void {
 }
 
 const initialPrefs = loadUiPrefs();
+if (initialPrefs.theme) {
+  applyDocumentTheme(initialPrefs.theme);
+}
 
 export type BottomPanelTab = 'terminals' | 'events' | 'approvals';
 export type CommandPaletteMode = 'all' | 'worktrees' | 'files';
@@ -424,6 +440,17 @@ interface NexusStoreState {
     dirty: boolean,
   ) => void;
   cycleWorkbenchTab: (contextKey: string, direction?: 1 | -1) => void;
+  moveWorkbenchTab: (
+    contextKey: string,
+    fromPaneId: string,
+    tabId: string,
+    toPaneId: string,
+  ) => void;
+  applySplitPreset: (
+    workspaceId: string,
+    worktreeId: string | null,
+    preset: SplitPreset,
+  ) => Promise<void>;
   syncActiveContext: () => Promise<void>;
 
   // Prompt Library
@@ -471,6 +498,7 @@ interface NexusStoreState {
     },
   ) => Promise<void>;
   deleteMission: (missionId: string) => Promise<void>;
+  cloneMission: (missionId: string) => Promise<Mission | null>;
   createTask: (input: {
     mission_id: string;
     title: string;
@@ -559,6 +587,8 @@ interface NexusStoreState {
   refreshApprovals: () => Promise<void>;
   resolveApproval: (approvalId: string, scope: ApprovalDecisionScope) => Promise<void>;
   updateSettings: (settings: AppSettings) => Promise<void>;
+  exportBackup: () => Promise<NexusBackupBundle | null>;
+  importBackup: (bundle: NexusBackupBundle) => Promise<ImportBackupReport | null>;
 }
 
 type TaskStateEvent = Extract<NexusEvent, { type: 'task_state_changed' }>;
@@ -796,6 +826,10 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
         prefs.lastWorkspaceId && workspaces.some((w) => w.id === prefs.lastWorkspaceId)
           ? prefs.lastWorkspaceId
           : (workspaces[0]?.id ?? null);
+      if (settings?.theme) {
+        applyDocumentTheme(settings.theme);
+        saveUiPrefs({ theme: settings.theme });
+      }
       set({
         gitInfo,
         settings,
@@ -1839,6 +1873,210 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       };
     }),
 
+  moveWorkbenchTab: (contextKey, fromPaneId, tabId, toPaneId) =>
+    set((s) => {
+      const ctx = s.workbenchByContext[contextKey];
+      if (!ctx) return s;
+      const nextCtx = moveTabBetweenPanes(ctx, fromPaneId, tabId, toPaneId);
+      if (nextCtx === ctx) return s;
+      return {
+        workbenchByContext: {
+          ...s.workbenchByContext,
+          [contextKey]: nextCtx,
+        },
+      };
+    }),
+
+  applySplitPreset: async (workspaceId, worktreeId, preset) => {
+    const ctxKey = workbenchContextKey(workspaceId, worktreeId);
+    set((s) => ({
+      activeNav: 'workbench',
+      activeWorkspaceId: workspaceId,
+      activeWorktreeId: worktreeId,
+      maximizedPaneByContext: { ...s.maximizedPaneByContext, [ctxKey]: null },
+    }));
+
+    const ws = get().workspaces.find((w) => w.id === workspaceId);
+    const wt = worktreeId ? get().worktrees.find((w) => w.id === worktreeId) : null;
+    const cwd = wt?.path ?? ws?.root_path;
+    if (!cwd) return;
+
+    if (preset === 'agent_preview') {
+      const firstPaneId = nextLayoutId('pane');
+      const freshCtx: ContextWorkbenchState = {
+        root: { kind: 'pane', paneId: firstPaneId },
+        panes: { [firstPaneId]: { id: firstPaneId, tabs: [], activeTabId: null } },
+        focusedPaneId: firstPaneId,
+      };
+      set((s) => ({
+        workbenchByContext: { ...s.workbenchByContext, [ctxKey]: freshCtx },
+      }));
+
+      const primaryAgent = get().detectedAgents.find((a) => a.installed);
+      if (primaryAgent) {
+        await get().launchAgentInWorkbench({
+          workspaceId,
+          worktreeId,
+          profileId: primaryAgent.profile_id,
+          paneId: firstPaneId,
+        });
+      } else {
+        await get().openShellInWorkbench({
+          workspaceId,
+          worktreeId,
+          paneId: firstPaneId,
+        });
+      }
+
+      const previewUrl = get().listeningPorts[0]?.url ?? 'http://localhost:5173';
+      get().openPreviewInWorkbench({
+        workspaceId,
+        worktreeId,
+        url: previewUrl,
+        paneId: firstPaneId,
+        splitDirection: 'vertical',
+      });
+      toast({ tone: 'success', title: 'Applied Agent + Preview layout' });
+      return;
+    }
+
+    if (preset === 'editor_terminal') {
+      const existingCtx = get().workbenchByContext[ctxKey];
+      let targetFilePath: string | null = null;
+      if (existingCtx) {
+        for (const p of Object.values(existingCtx.panes)) {
+          const fileTab = p.tabs.find((t) => t.kind === 'file');
+          if (fileTab && fileTab.kind === 'file') {
+            targetFilePath = fileTab.path;
+            break;
+          }
+        }
+      }
+      if (!targetFilePath) {
+        try {
+          const files = await nexusApi.listWorkspaceFileIndex(workspaceId, worktreeId, 120);
+          targetFilePath =
+            files.find((f) => /^readme\.md$/i.test(f)) ??
+            files.find((f) => f === 'package.json' || f === 'Cargo.toml') ??
+            files.find((f) => /\.(tsx?|rs|py|go|md)$/i.test(f)) ??
+            files[0] ??
+            null;
+        } catch {
+          targetFilePath = null;
+        }
+      }
+
+      const firstPaneId = nextLayoutId('pane');
+      const freshCtx: ContextWorkbenchState = {
+        root: { kind: 'pane', paneId: firstPaneId },
+        panes: { [firstPaneId]: { id: firstPaneId, tabs: [], activeTabId: null } },
+        focusedPaneId: firstPaneId,
+      };
+      set((s) => ({
+        workbenchByContext: { ...s.workbenchByContext, [ctxKey]: freshCtx },
+      }));
+
+      if (targetFilePath) {
+        get().openFileInWorkbench(workspaceId, worktreeId, targetFilePath, {
+          paneId: firstPaneId,
+        });
+      } else {
+        await get().openDiffInWorkbench(workspaceId, worktreeId, undefined, firstPaneId);
+      }
+
+      await get().openShellInWorkbench({
+        workspaceId,
+        worktreeId,
+        paneId: firstPaneId,
+        splitDirection: 'vertical',
+      });
+      toast({ tone: 'success', title: 'Applied Editor + Terminal layout' });
+      return;
+    }
+
+    // 2x2 balanced terminal grid
+    const [t1, t2, t3, t4] = await Promise.all([
+      nexusApi.createTerminal({
+        cwd,
+        title: 'Shell 1',
+        workspaceId,
+        worktreeId,
+      }),
+      nexusApi.createTerminal({
+        cwd,
+        title: 'Shell 2',
+        workspaceId,
+        worktreeId,
+      }),
+      nexusApi.createTerminal({
+        cwd,
+        title: 'Shell 3',
+        workspaceId,
+        worktreeId,
+      }),
+      nexusApi.createTerminal({
+        cwd,
+        title: 'Shell 4',
+        workspaceId,
+        worktreeId,
+      }),
+    ]);
+
+    const p1 = nextLayoutId('pane');
+    const p2 = nextLayoutId('pane');
+    const p3 = nextLayoutId('pane');
+    const p4 = nextLayoutId('pane');
+    const makeTermTab = (info: TerminalInfo): WorkbenchTab => ({
+      id: nextLayoutId('tab'),
+      kind: 'terminal',
+      terminalId: info.id,
+      title: info.title,
+    });
+    const tab1 = makeTermTab(t1);
+    const tab2 = makeTermTab(t2);
+    const tab3 = makeTermTab(t3);
+    const tab4 = makeTermTab(t4);
+
+    const gridCtx: ContextWorkbenchState = {
+      root: {
+        kind: 'split',
+        id: nextLayoutId('split'),
+        direction: 'horizontal',
+        ratio: 0.5,
+        first: {
+          kind: 'split',
+          id: nextLayoutId('split'),
+          direction: 'vertical',
+          ratio: 0.5,
+          first: { kind: 'pane', paneId: p1 },
+          second: { kind: 'pane', paneId: p2 },
+        },
+        second: {
+          kind: 'split',
+          id: nextLayoutId('split'),
+          direction: 'vertical',
+          ratio: 0.5,
+          first: { kind: 'pane', paneId: p3 },
+          second: { kind: 'pane', paneId: p4 },
+        },
+      },
+      panes: {
+        [p1]: { id: p1, tabs: [tab1], activeTabId: tab1.id },
+        [p2]: { id: p2, tabs: [tab2], activeTabId: tab2.id },
+        [p3]: { id: p3, tabs: [tab3], activeTabId: tab3.id },
+        [p4]: { id: p4, tabs: [tab4], activeTabId: tab4.id },
+      },
+      focusedPaneId: p1,
+    };
+
+    set((s) => ({
+      terminals: [...s.terminals, t1, t2, t3, t4],
+      activeTerminalId: t1.id,
+      workbenchByContext: { ...s.workbenchByContext, [ctxKey]: gridCtx },
+    }));
+    toast({ tone: 'success', title: 'Applied 2×2 Grid layout' });
+  },
+
   syncActiveContext: async () => {
     const { isTauri, activeWorkspaceId, activeWorktreeId } = get();
     if (!isTauri || !activeWorkspaceId) return;
@@ -2028,6 +2266,20 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       await get().refreshMissions();
     } catch (err) {
       set({ error: formatIpcError(err) });
+    }
+  },
+
+  cloneMission: async (missionId) => {
+    try {
+      const cloned = await nexusApi.cloneMission(missionId);
+      const missions = await nexusApi.listMissions(get().activeWorkspaceId);
+      set({ missions });
+      await get().selectMission(cloned.id);
+      toast({ tone: 'success', title: `Cloned mission as "${cloned.name}"` });
+      return cloned;
+    } catch (err) {
+      set({ error: formatIpcError(err) });
+      return null;
     }
   },
 
@@ -2358,9 +2610,50 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
       if (saved.terminal_font_size) {
         setAllTerminalsFontSize(saved.terminal_font_size);
       }
+      if (saved.theme) {
+        applyDocumentTheme(saved.theme);
+        saveUiPrefs({ theme: saved.theme });
+      }
       set({ settings: saved });
     } catch (err) {
       set({ error: formatIpcError(err) });
+    }
+  },
+
+  exportBackup: async () => {
+    try {
+      return await nexusApi.exportNexusBackup();
+    } catch (err) {
+      set({ error: formatIpcError(err) });
+      return null;
+    }
+  },
+
+  importBackup: async (bundle) => {
+    try {
+      const report = await nexusApi.importNexusBackup(bundle);
+      const [settings, profiles, promptTemplates] = await Promise.all([
+        nexusApi.getSettings(),
+        nexusApi.listAgentProfiles(),
+        nexusApi.listPromptTemplates(),
+      ]);
+      if (settings.terminal_font_size) {
+        setAllTerminalsFontSize(settings.terminal_font_size);
+      }
+      if (settings.theme) {
+        applyDocumentTheme(settings.theme);
+        saveUiPrefs({ theme: settings.theme });
+      }
+      set({ settings, agentProfiles: profiles, promptTemplates });
+      toast({
+        tone: 'success',
+        title: 'Backup imported',
+        description: `${report.imported_agents} agents & ${report.imported_prompts} prompts restored.`,
+      });
+      return report;
+    } catch (err) {
+      set({ error: formatIpcError(err) });
+      return null;
     }
   },
 }));

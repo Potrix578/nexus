@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use chrono::Utc;
@@ -111,6 +112,73 @@ impl MissionManager {
             ));
         }
         self.db.delete_mission(mission_id)
+    }
+
+    pub fn clone_mission(&self, mission_id: &str) -> NexusResult<Mission> {
+        let detail = self.get_mission_detail(mission_id)?;
+        let now = Utc::now();
+        let cloned_mission = Mission {
+            id: Uuid::new_v4().to_string(),
+            workspace_id: detail.mission.workspace_id,
+            name: format!("{} (Copy)", detail.mission.name),
+            description: detail.mission.description,
+            status: MissionStatus::Draft,
+            max_concurrency: detail.mission.max_concurrency,
+            approval_policy: detail.mission.approval_policy,
+            base_branch: detail.mission.base_branch,
+            created_at: now,
+            updated_at: now,
+        };
+        self.db.insert_mission(&cloned_mission)?;
+
+        let mut task_id_map: HashMap<String, String> = HashMap::with_capacity(detail.tasks.len());
+        for src in &detail.tasks {
+            let new_id = Uuid::new_v4().to_string();
+            task_id_map.insert(src.id.clone(), new_id.clone());
+            let cloned_task = Task {
+                id: new_id,
+                mission_id: cloned_mission.id.clone(),
+                title: src.title.clone(),
+                description: src.description.clone(),
+                prompt: src.prompt.clone(),
+                state: TaskState::Pending,
+                priority: src.priority,
+                execution_mode: src.execution_mode,
+                agent_profile_id: src.agent_profile_id.clone(),
+                model_override: src.model_override.clone(),
+                max_retries: src.max_retries,
+                retry_count: 0,
+                retry_backoff_secs: src.retry_backoff_secs,
+                timeout_secs: src.timeout_secs,
+                approval_mode: src.approval_mode,
+                pos_x: src.pos_x,
+                pos_y: src.pos_y,
+                current_session_id: None,
+                current_worktree_id: None,
+                last_error: None,
+                paused: false,
+                created_at: now,
+                updated_at: now,
+            };
+            self.db.insert_task(&cloned_task)?;
+        }
+
+        for dep in &detail.dependencies {
+            if let (Some(new_up), Some(new_down)) = (
+                task_id_map.get(&dep.upstream_task_id),
+                task_id_map.get(&dep.downstream_task_id),
+            ) {
+                let cloned_dep = TaskDependency {
+                    id: Uuid::new_v4().to_string(),
+                    mission_id: cloned_mission.id.clone(),
+                    upstream_task_id: new_up.clone(),
+                    downstream_task_id: new_down.clone(),
+                };
+                self.db.insert_task_dependency(&cloned_dep)?;
+            }
+        }
+
+        Ok(cloned_mission)
     }
 
     pub fn create_task(&self, input: CreateTaskInput) -> NexusResult<Task> {

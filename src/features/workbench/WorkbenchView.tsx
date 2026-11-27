@@ -3,12 +3,14 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   ArrowRight,
   Bot,
+  Code2,
   Columns2,
   Database,
   FileDiff,
   FolderGit2,
   GitBranch,
   Globe,
+  LayoutGrid,
   Maximize2,
   Minimize2,
   Play,
@@ -104,6 +106,8 @@ function PaneSurface({
     selectWorkbenchTab,
     closeWorkbenchTab,
     renameWorkbenchTab,
+    moveWorkbenchTab,
+    applySplitPreset,
     toggleMaximizePane,
     openShellInWorkbench,
     runCommandInWorkbench,
@@ -119,6 +123,7 @@ function PaneSurface({
   const [renamingTabId, setRenamingTabId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [pendingCloseTab, setPendingCloseTab] = useState<WorkbenchTab | null>(null);
+  const [dragOverPane, setDragOverPane] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -165,12 +170,48 @@ function PaneSurface({
     });
   };
 
+  const handlePaneDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('application/x-nexus-tab')) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (!dragOverPane) setDragOverPane(true);
+  };
+
+  const handlePaneDragLeave = (e: React.DragEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setDragOverPane(false);
+    }
+  };
+
+  const handlePaneDrop = (e: React.DragEvent) => {
+    setDragOverPane(false);
+    const raw = e.dataTransfer.getData('application/x-nexus-tab');
+    if (!raw) return;
+    e.preventDefault();
+    try {
+      const payload = JSON.parse(raw) as {
+        contextKey: string;
+        fromPaneId: string;
+        tabId: string;
+      };
+      if (payload.contextKey === contextKey && payload.fromPaneId !== pane.id) {
+        moveWorkbenchTab(contextKey, payload.fromPaneId, payload.tabId, pane.id);
+      }
+    } catch {
+      // Ignore malformed drag payloads
+    }
+  };
+
   return (
     <div
       onMouseDown={() => focusWorkbenchPane(contextKey, pane.id)}
+      onDragOver={handlePaneDragOver}
+      onDragLeave={handlePaneDragLeave}
+      onDrop={handlePaneDrop}
       className={cn(
         'h-full w-full flex flex-col min-w-0 min-h-0 bg-[#0E0E12] relative',
         !isOnlyPane && focused && 'ring-1 ring-inset ring-white/[0.18]',
+        dragOverPane && 'ring-2 ring-inset ring-[#38BDF8]/80',
       )}
     >
       {!isOnlyPane && (
@@ -197,6 +238,14 @@ function PaneSurface({
               return (
                 <div
                   key={tab.id}
+                  draggable={renamingTabId !== tab.id}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(
+                      'application/x-nexus-tab',
+                      JSON.stringify({ contextKey, fromPaneId: pane.id, tabId: tab.id }),
+                    );
+                    e.dataTransfer.effectAllowed = 'move';
+                  }}
                   className={cn(
                     'group h-7.5 pl-2.5 pr-1 rounded-[7px] border flex items-center gap-1.5 max-w-[210px] shrink-0 transition-[background-color,border-color,color] duration-150',
                     isSelected
@@ -467,6 +516,64 @@ function PaneSurface({
               <Rows2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </Tip>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                aria-label="Split layout presets"
+                title="Split layout presets"
+                className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                sideOffset={6}
+                align="end"
+                className="z-50 w-56 rounded-[12px] bg-[#131318] border border-white/[0.14] shadow-[0_18px_46px_rgba(0,0,0,0.86)] p-1.5"
+              >
+                <div className="px-2 py-1 text-[11px] font-medium text-[#7F7F8E]">
+                  Split layout presets
+                </div>
+                <DropdownMenu.Item
+                  onSelect={() => void applySplitPreset(workspaceId, worktreeId, 'agent_preview')}
+                  className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
+                >
+                  <span className="flex items-center gap-2">
+                    <Globe className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    Agent + Live Preview
+                  </span>
+                  <span className="font-mono text-[10.5px] text-[#7F7F8E]">1×2</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void applySplitPreset(workspaceId, worktreeId, 'editor_terminal')}
+                  className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
+                >
+                  <span className="flex items-center gap-2">
+                    <Code2 className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
+                    Editor + Terminal
+                  </span>
+                  <span className="font-mono text-[10.5px] text-[#7F7F8E]">1×2</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void applySplitPreset(workspaceId, worktreeId, 'grid_2x2')}
+                  className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
+                >
+                  <span className="flex items-center gap-2">
+                    <LayoutGrid className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                    2×2 Terminal Grid
+                  </span>
+                  <span className="font-mono text-[10.5px] text-[#7F7F8E]">4 panes</span>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+          {dragOverPane && (
+            <span className="ml-1 px-1.5 py-0.5 rounded-[5px] bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10.5px] font-medium text-[#7DD3FC]">
+              Drop tab
+            </span>
+          )}
           {(!isOnlyPane || isMaximized) && (
             <Tip
               label={isMaximized ? 'Restore split layout' : 'Maximize pane'}

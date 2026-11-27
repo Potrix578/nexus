@@ -21,10 +21,12 @@ import type {
   GitInstallationInfo,
   GitRepoStatus,
   GitStashEntry,
+  ImportBackupReport,
   ListeningPortInfo,
   Mission,
   MissionDetail,
   MissionRun,
+  NexusBackupBundle,
   NexusEvent,
   ProjectScript,
   PromptTemplate,
@@ -89,6 +91,9 @@ export const nexusApi = {
   getStartupRecovery: () => call<RecoveryReport>('get_startup_recovery'),
   getSettings: () => call<AppSettings>('get_settings'),
   updateSettings: (settings: AppSettings) => call<AppSettings>('update_settings', { settings }),
+  exportNexusBackup: () => call<NexusBackupBundle>('export_nexus_backup'),
+  importNexusBackup: (bundle: NexusBackupBundle) =>
+    call<ImportBackupReport>('import_nexus_backup', { bundle }),
   checkGitInstallation: () => call<GitInstallationInfo>('check_git_installation'),
 
   // Workspaces
@@ -231,6 +236,7 @@ export const nexusApi = {
     },
   ) => call<Mission>('update_mission', { missionId, input }),
   deleteMission: (missionId: string) => call<void>('delete_mission', { missionId }),
+  cloneMission: (missionId: string) => call<Mission>('clone_mission', { missionId }),
 
   createTask: (input: {
     mission_id: string;

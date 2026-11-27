@@ -17,6 +17,7 @@ import {
   Bot,
   CheckCircle2,
   ChevronDown,
+  Copy,
   Database,
   FolderGit2,
   GitBranch,
@@ -76,6 +77,7 @@ export function OrchestrationStudio() {
     createMissionFromTemplate,
     updateMission,
     deleteMission,
+    cloneMission,
     createTask,
     saveTaskPositions,
     addDependency,
@@ -92,6 +94,7 @@ export function OrchestrationStudio() {
     agentProfiles,
     detectedAgents,
     worktrees,
+    liveStreamBySession,
     promptTemplates,
     openWorktreeDiff,
     setError,
@@ -152,6 +155,13 @@ export function OrchestrationStudio() {
     return missionDetail.tasks.map((task) => {
       const profile = task.agent_profile_id ? profileMap.get(task.agent_profile_id) : undefined;
       const detected = task.agent_profile_id ? detectedMap.get(task.agent_profile_id) : undefined;
+      const rawStream =
+        task.state === 'running' && task.current_session_id
+          ? (liveStreamBySession[task.current_session_id] ?? '')
+          : '';
+      const liveStreamSnippet = rawStream.trim()
+        ? rawStream.trim().slice(-160).replace(/\s+/g, ' ')
+        : null;
       const pos = dragPositions[task.id] ?? { x: task.pos_x, y: task.pos_y };
       return {
         id: task.id,
@@ -162,7 +172,9 @@ export function OrchestrationStudio() {
         data: {
           task,
           agentName: profile?.display_name ?? 'Unassigned',
+          agentProvider: profile?.provider ?? null,
           agentInstalled: detected ? detected.installed : null,
+          liveStreamSnippet,
           worktree: task.current_worktree_id
             ? (worktreeMap.get(task.current_worktree_id) ?? null)
             : null,
@@ -178,6 +190,7 @@ export function OrchestrationStudio() {
     detectedMap,
     dragPositions,
     handleTogglePause,
+    liveStreamBySession,
     measuredSizes,
     missionDetail,
     openWorktreeDiff,
@@ -704,6 +717,16 @@ export function OrchestrationStudio() {
             </div>
 
             <div className="pointer-events-auto nx-glass-bar rounded-[11px] h-11 px-2 flex items-center gap-1.5 shrink-0">
+              <Tip label="Clone mission">
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  aria-label="Clone mission"
+                  onClick={() => void cloneMission(mission.id)}
+                >
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                </Button>
+              </Tip>
               <Tip label="Run history">
                 <Button
                   size="xs"

@@ -307,6 +307,8 @@ export interface TerminalInfo {
   created_at: string;
 }
 
+export type AppTheme = 'obsidian' | 'midnight' | 'high_contrast';
+
 export interface AppSettings {
   default_max_concurrency: number;
   worktree_root_dir: string;
@@ -319,6 +321,21 @@ export interface AppSettings {
   desktop_notifications: boolean;
   terminal_font_size: number;
   editor_font_size: number;
+  theme: AppTheme;
+}
+
+export interface NexusBackupBundle {
+  version: number;
+  exported_at: string;
+  settings: AppSettings;
+  agent_profiles: AgentProfile[];
+  prompt_templates: PromptTemplate[];
+}
+
+export interface ImportBackupReport {
+  restored_settings: boolean;
+  imported_agents: number;
+  imported_prompts: number;
 }
 
 export interface RecoveryReport {

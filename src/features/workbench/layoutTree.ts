@@ -39,6 +39,7 @@ export interface WorkbenchPane {
 }
 
 export type SplitDirection = 'horizontal' | 'vertical';
+export type SplitPreset = 'agent_preview' | 'editor_terminal' | 'grid_2x2';
 
 export type SplitNode =
   | { kind: 'pane'; paneId: string }
@@ -130,6 +131,62 @@ export function updateSplitRatio(node: SplitNode, splitId: string, ratio: number
 export function collectPaneIds(node: SplitNode): string[] {
   if (node.kind === 'pane') return [node.paneId];
   return [...collectPaneIds(node.first), ...collectPaneIds(node.second)];
+}
+
+/** Moves a tab from `fromPaneId` to `toPaneId`, collapsing an emptied source pane when split. */
+export function moveTabBetweenPanes(
+  ctx: ContextWorkbenchState,
+  fromPaneId: string,
+  tabId: string,
+  toPaneId: string,
+): ContextWorkbenchState {
+  if (fromPaneId === toPaneId) return ctx;
+  const fromPane = ctx.panes[fromPaneId];
+  const toPane = ctx.panes[toPaneId];
+  if (!fromPane || !toPane) return ctx;
+
+  const movingTab = fromPane.tabs.find((t) => t.id === tabId);
+  if (!movingTab) return ctx;
+
+  const remainingFromTabs = fromPane.tabs.filter((t) => t.id !== tabId);
+  const nextToTabs = [...toPane.tabs.filter((t) => t.id !== tabId), movingTab];
+  const paneCount = Object.keys(ctx.panes).length;
+
+  const nextPanes: Record<string, WorkbenchPane> = {
+    ...ctx.panes,
+    [toPaneId]: {
+      ...toPane,
+      tabs: nextToTabs,
+      activeTabId: movingTab.id,
+    },
+  };
+
+  let nextRoot = ctx.root;
+  if (remainingFromTabs.length === 0 && paneCount > 1) {
+    const collapsed = removePaneNode(ctx.root, fromPaneId);
+    if (collapsed) {
+      nextRoot = collapsed;
+      delete nextPanes[fromPaneId];
+    } else {
+      nextPanes[fromPaneId] = { ...fromPane, tabs: [], activeTabId: null };
+    }
+  } else {
+    const nextFromActive =
+      fromPane.activeTabId === tabId
+        ? (remainingFromTabs[remainingFromTabs.length - 1]?.id ?? null)
+        : fromPane.activeTabId;
+    nextPanes[fromPaneId] = {
+      ...fromPane,
+      tabs: remainingFromTabs,
+      activeTabId: nextFromActive,
+    };
+  }
+
+  return {
+    root: nextRoot,
+    panes: nextPanes,
+    focusedPaneId: toPaneId,
+  };
 }
 
 /** Strips ephemeral terminal tabs and unsaved flags so file/diff/preview tabs survive restarts cleanly. */

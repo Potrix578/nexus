@@ -6,6 +6,7 @@ import {
   Bot,
   Code2,
   Columns2,
+  Copy,
   ExternalLink,
   FileCode2,
   FileDiff,
@@ -15,6 +16,7 @@ import {
   Globe,
   Keyboard,
   LayoutDashboard,
+  LayoutGrid,
   Maximize2,
   PanelBottom,
   PanelLeft,
@@ -109,12 +111,14 @@ export function CommandPalette() {
     openPreviewInWorkbench,
     openContextExternally,
     toggleMaximizePane,
+    applySplitPreset,
     listeningPorts,
     setRightContextTab,
     missions,
     selectMission,
     activeMissionId,
     startMission,
+    cloneMission,
     refreshAgents,
     addWorkspaceWithPicker,
     sidebarCollapsed,
@@ -392,6 +396,30 @@ export function CommandPalette() {
           },
         },
         {
+          id: 'act-preset-agent-preview',
+          group: 'Actions',
+          label: 'Layout preset: Agent + Live Preview',
+          hint: '1×2 split',
+          icon: icon(LayoutGrid),
+          run: () => void applySplitPreset(activeWs.id, activeWorktreeId, 'agent_preview'),
+        },
+        {
+          id: 'act-preset-editor-terminal',
+          group: 'Actions',
+          label: 'Layout preset: Editor + Terminal',
+          hint: '1×2 split',
+          icon: icon(LayoutGrid),
+          run: () => void applySplitPreset(activeWs.id, activeWorktreeId, 'editor_terminal'),
+        },
+        {
+          id: 'act-preset-grid-2x2',
+          group: 'Actions',
+          label: 'Layout preset: 2×2 Terminal Grid',
+          hint: '4 panes',
+          icon: icon(LayoutGrid),
+          run: () => void applySplitPreset(activeWs.id, activeWorktreeId, 'grid_2x2'),
+        },
+        {
           id: 'act-open-explorer',
           group: 'Actions',
           label: 'Open in File Explorer',
@@ -420,14 +448,27 @@ export function CommandPalette() {
 
     if (activeMissionId) {
       const m = missions.find((x) => x.id === activeMissionId);
-      list.push({
-        id: 'act-start-mission',
-        group: 'Actions',
-        label: 'Start DAG mission',
-        hint: m?.name,
-        icon: icon(Play),
-        run: () => void startMission(activeMissionId),
-      });
+      list.push(
+        {
+          id: 'act-start-mission',
+          group: 'Actions',
+          label: 'Start DAG mission',
+          hint: m?.name,
+          icon: icon(Play),
+          run: () => void startMission(activeMissionId),
+        },
+        {
+          id: 'act-clone-mission',
+          group: 'Actions',
+          label: 'Clone active DAG mission',
+          hint: m?.name,
+          icon: icon(Copy),
+          run: () => {
+            setActiveNav('orchestration');
+            void cloneMission(activeMissionId);
+          },
+        },
+      );
     }
 
     list.push(
@@ -516,7 +557,9 @@ export function CommandPalette() {
     activeWorktreeId,
     activeWs,
     addWorkspaceWithPicker,
+    applySplitPreset,
     bottomPanelOpen,
+    cloneMission,
     commandPaletteMode,
     detectedAgents,
     fileIndex,

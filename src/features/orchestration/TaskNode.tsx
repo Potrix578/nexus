@@ -1,15 +1,18 @@
 import { memo } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { Bot, FileDiff, Pause, Play, RotateCcw, Square } from 'lucide-react';
+import { FileDiff, Pause, Play, RotateCcw, Square } from 'lucide-react';
 
 import { cn } from '@/design-system/cn';
+import { AgentProviderIcon } from '@/design-system/icons';
 import { TaskStateBadge } from '@/design-system/primitives';
-import type { Task, WorktreeRecord } from '@/types/nexus';
+import type { AgentProvider, Task, WorktreeRecord } from '@/types/nexus';
 
 export interface TaskNodeData extends Record<string, unknown> {
   task: Task;
   agentName: string;
+  agentProvider: AgentProvider | null;
   agentInstalled: boolean | null;
+  liveStreamSnippet: string | null;
   worktree: WorktreeRecord | null;
   onRetry: (taskId: string) => void;
   onCancel: (taskId: string) => void;
@@ -45,7 +48,9 @@ function TaskNodeComponent({ data, selected }: NodeProps<NexusTaskNode>) {
   const {
     task,
     agentName,
+    agentProvider,
     agentInstalled,
+    liveStreamSnippet,
     worktree,
     onRetry,
     onCancel,
@@ -92,7 +97,10 @@ function TaskNodeComponent({ data, selected }: NodeProps<NexusTaskNode>) {
         </div>
 
         <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-[#8A8A8A] min-w-0">
-          <Bot className="w-3.5 h-3.5 shrink-0 text-[#808080]" />
+          <AgentProviderIcon
+            provider={agentProvider ?? 'generic_cli'}
+            className="w-3.5 h-3.5 shrink-0"
+          />
           <span className="truncate">
             {agentName}
             {meta.length > 0 && ` · ${meta.join(' · ')}`}
@@ -101,6 +109,12 @@ function TaskNodeComponent({ data, selected }: NodeProps<NexusTaskNode>) {
             <span className="text-[11px] text-[#F87171] shrink-0">not installed</span>
           )}
         </div>
+
+        {task.state === 'running' && liveStreamSnippet && (
+          <div className="mt-2 px-2.5 py-1.5 rounded-[7px] bg-[#0A0A0E] border border-[#38BDF8]/25 font-mono text-[10.5px] leading-snug text-[#BAE6FD] line-clamp-2 break-words">
+            {liveStreamSnippet}
+          </div>
+        )}
 
         {task.last_error && (
           <div className="mt-2 text-[12px] leading-snug text-[#FCA5A5] line-clamp-2">

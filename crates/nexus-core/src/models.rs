@@ -713,6 +713,10 @@ fn default_editor_font_size() -> u16 {
     13
 }
 
+fn default_theme() -> String {
+    "obsidian".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppSettings {
     pub default_max_concurrency: usize,
@@ -730,6 +734,8 @@ pub struct AppSettings {
     pub terminal_font_size: u16,
     #[serde(default = "default_editor_font_size")]
     pub editor_font_size: u16,
+    #[serde(default = "default_theme")]
+    pub theme: String,
 }
 
 impl AppSettings {
@@ -746,6 +752,7 @@ impl AppSettings {
             desktop_notifications: true,
             terminal_font_size: default_terminal_font_size(),
             editor_font_size: default_editor_font_size(),
+            theme: default_theme(),
         }
     }
 }
@@ -941,4 +948,22 @@ pub struct SavePromptTemplateInput {
     pub title: String,
     pub category: String,
     pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NexusBackupBundle {
+    pub version: u32,
+    pub exported_at: DateTime<Utc>,
+    pub settings: AppSettings,
+    #[serde(default)]
+    pub agent_profiles: Vec<AgentProfile>,
+    #[serde(default)]
+    pub prompt_templates: Vec<PromptTemplate>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ImportBackupReport {
+    pub restored_settings: bool,
+    pub imported_agents: usize,
+    pub imported_prompts: usize,
 }

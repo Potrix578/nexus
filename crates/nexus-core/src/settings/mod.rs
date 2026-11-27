@@ -52,6 +52,12 @@ impl SettingsManager {
         }
         next.terminal_font_size = next.terminal_font_size.clamp(10, 22);
         next.editor_font_size = next.editor_font_size.clamp(10, 22);
+        next.theme = match next.theme.trim().to_lowercase().as_str() {
+            "obsidian" => "obsidian".to_string(),
+            "midnight" => "midnight".to_string(),
+            "high_contrast" => "high_contrast".to_string(),
+            _ => "obsidian".to_string(),
+        };
         // Validate any custom redaction regexes before saving
         for pat in &next.custom_redaction_patterns {
             regex::Regex::new(pat).map_err(|e| {

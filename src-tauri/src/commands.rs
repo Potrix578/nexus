@@ -32,6 +32,19 @@ pub fn update_settings(app: State<'_, AppState>, settings: AppSettings) -> CmdRe
 }
 
 #[tauri::command]
+pub fn export_nexus_backup(app: State<'_, AppState>) -> CmdResult<NexusBackupBundle> {
+    map_res(app.export_backup())
+}
+
+#[tauri::command]
+pub fn import_nexus_backup(
+    app: State<'_, AppState>,
+    bundle: NexusBackupBundle,
+) -> CmdResult<ImportBackupReport> {
+    map_res(app.import_backup(bundle))
+}
+
+#[tauri::command]
 pub async fn check_git_installation(app: State<'_, AppState>) -> CmdResult<GitInstallationInfo> {
     Ok(app.git.detect_git().await)
 }
@@ -210,6 +223,11 @@ pub fn update_mission(
 #[tauri::command]
 pub fn delete_mission(app: State<'_, AppState>, mission_id: String) -> CmdResult<()> {
     map_res(app.missions.delete_mission(&mission_id))
+}
+
+#[tauri::command]
+pub fn clone_mission(app: State<'_, AppState>, mission_id: String) -> CmdResult<Mission> {
+    map_res(app.clone_mission(&mission_id))
 }
 
 #[tauri::command]
