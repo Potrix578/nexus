@@ -1,0 +1,502 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/style.css';
+@import '@xterm/xterm/css/xterm.css';
+
+/* ============================================================================
+ * NEXUS Design System — 3-Layer Obsidian Precision Token Architecture
+ * Layer 1: Primitive palette -> Layer 2: Semantic roles -> Layer 3: Component
+ * ============================================================================ */
+:root {
+  color-scheme: dark;
+
+  /* Layer 1: Primitives (Cool Graphite-Obsidian Neutrals) */
+  --nx-raw-950: #060608;
+  --nx-raw-900: #0a0a0d;
+  --nx-raw-850: #0e0e12;
+  --nx-raw-800: #131318;
+  --nx-raw-750: #191920;
+  --nx-raw-700: #22222b;
+
+  /* Layer 1: Restrained Semantic Status Primitives (State only, never decoration) */
+  --nx-status-live: #38bdf8;
+  --nx-status-ok: #34d399;
+  --nx-status-warn: #fbbf24;
+  --nx-status-danger: #f87171;
+
+  /* Layer 2: Semantic Surface & Border Aliases */
+  --nx-bg-void: var(--nx-raw-950);
+  --nx-bg-shell: var(--nx-raw-950);
+  --nx-bg-sidebar: var(--nx-raw-900);
+  --nx-bg-canvas: var(--nx-raw-850);
+  --nx-bg-surface: var(--nx-raw-800);
+  --nx-bg-elevated: var(--nx-raw-750);
+  --nx-bg-hover: var(--nx-raw-700);
+
+  --nx-border-hairline: rgba(255, 255, 255, 0.075);
+  --nx-border-subtle: rgba(255, 255, 255, 0.11);
+  --nx-border-strong: rgba(255, 255, 255, 0.22);
+
+  /* Layer 2: Semantic Typography (WCAG AA >= 4.5:1 on #0E0E12 & #131318) */
+  --nx-text-primary: #f4f4f6;
+  --nx-text-secondary: #a4a4b2;
+  --nx-text-muted: #7f7f8e;
+  --nx-accent-white: #ffffff;
+  --nx-focus-ring: rgba(244, 244, 246, 0.55);
+
+  /* Layer 3: Consistent Radii & Motion Timing */
+  --nx-radius-control: 6px;
+  --nx-radius-field: 8px;
+  --nx-radius-card: 12px;
+  --nx-radius-sheet: 14px;
+  --nx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Must stay inside the `base` layer: an unlayered rule beats every Tailwind utility, which
+ * silently turns `border-transparent`, `border-[#F87171]` etc. into this hairline grey.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--nx-border-hairline);
+  }
+
+  ::selection {
+    background: rgba(244, 244, 246, 0.22);
+    color: #ffffff;
+  }
+
+  input,
+  textarea,
+  [contenteditable='true'] {
+    caret-color: var(--nx-text-primary);
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Precision optical stroke weight for all Lucide UI icons (matches Linear / Zed) */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--nx-bg-shell);
+  color: var(--nx-text-primary);
+  font-family:
+    'Geist Variable',
+    'Inter Variable',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+.font-mono {
+  font-family:
+    'Geist Mono Variable',
+    'JetBrains Mono Variable',
+    'Cascadia Code',
+    Consolas,
+    monospace;
+  font-feature-settings: 'liga' 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Surface elevation declared ONCE: crisp 1px border + hairline top inner edge for grounded
+ * cards; soft drop shadow reserved strictly for floating overlays (dialogs, menus, toasts).
+ */
+.nx-surface {
+  background-color: var(--nx-bg-surface);
+  border: 1px solid var(--nx-border-subtle);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
+}
+
+.nx-surface-interactive {
+  background-color: var(--nx-bg-surface);
+  border: 1px solid var(--nx-border-subtle);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
+  transition:
+    border-color 150ms var(--nx-ease-out),
+    background-color 150ms var(--nx-ease-out);
+}
+
+.nx-surface-interactive:hover {
+  border-color: var(--nx-border-strong);
+  background-color: var(--nx-bg-elevated);
+}
+
+.nx-glass-bar {
+  background: rgba(16, 16, 21, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+.nx-elevated {
+  background-color: #121217;
+  border: 1px solid rgba(255, 255, 255, 0.135);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.84),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Quiet architectural top luminance — replaces decorative dot wallpaper on non-canvas views */
+.nx-ambient-canvas {
+  background-color: var(--nx-bg-canvas);
+  background-image: radial-gradient(
+    ellipse 64% 38% at 50% -12%,
+    rgba(255, 255, 255, 0.045),
+    transparent 70%
+  );
+}
+
+.nx-spotlight {
+  background-image: radial-gradient(
+    ellipse 62% 38% at 50% -10%,
+    rgba(255, 255, 255, 0.05),
+    transparent 68%
+  );
+}
+
+/* Cursor-reactive subtle precision card (used sparingly on primary interactive cards) */
+.nx-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--nx-bg-surface);
+  border: 1px solid var(--nx-border-subtle);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  transition:
+    border-color 150ms var(--nx-ease-out),
+    background-color 150ms var(--nx-ease-out);
+}
+
+.nx-spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    280px circle at var(--nx-mx, 50%) var(--nx-my, 50%),
+    rgba(255, 255, 255, 0.055),
+    transparent 65%
+  );
+  transition: opacity 200ms ease;
+}
+
+.nx-spotlight-card:hover {
+  border-color: var(--nx-border-strong);
+  background-color: #16161c;
+}
+
+.nx-spotlight-card:hover::after {
+  opacity: 1;
+}
+
+/* Crisp high-contrast primary workspace CTA */
+.nx-btn-hero {
+  background-color: #f4f4f6;
+  color: #060608;
+  border: 1px solid #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    background-color 140ms var(--nx-ease-out),
+    transform 140ms var(--nx-ease-out),
+    box-shadow 140ms var(--nx-ease-out);
+}
+
+.nx-btn-hero:hover {
+  background-color: #ffffff;
+  box-shadow:
+    0 4px 16px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 #ffffff;
+}
+
+.nx-btn-hero:active {
+  transform: scale(0.985);
+}
+
+.nx-btn-hero:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #0e0e12,
+    0 0 0 4px rgba(244, 244, 246, 0.65);
+}
+
+/* Loading skeleton shimmer */
+@keyframes nx-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.nx-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: nx-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Smooth modal / popover entrance */
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nx-scale-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48.5%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes nx-palette-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes nx-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.nx-overlay-in {
+  animation: nx-fade-in 130ms var(--nx-ease-out);
+}
+
+.nx-modal-in {
+  animation: nx-scale-in 150ms var(--nx-ease-out);
+}
+
+.nx-palette-in {
+  animation: nx-palette-in 140ms var(--nx-ease-out);
+}
+
+.nx-running-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.nx-running-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.95), transparent);
+  animation: nx-scan 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Clean themed scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* React Flow obsidian DAG studio (legitimate spatial canvas) */
+.react-flow {
+  background-color: #09090c;
+}
+
+.react-flow__background {
+  background-color: #09090c;
+}
+
+.react-flow__controls {
+  background: rgba(16, 16, 21, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: 14px !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065) !important;
+  color: #a4a4b2 !important;
+  fill: #a4a4b2 !important;
+  width: 30px !important;
+  height: 30px !important;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+.react-flow__minimap {
+  background-color: rgba(14, 14, 18, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  margin: 14px !important;
+}
+
+.react-flow__edge-path {
+  stroke-width: 1.65;
+}
+
+.react-flow__handle {
+  width: 10px !important;
+  height: 10px !important;
+  border: 2px solid #0e0e12 !important;
+  background: #5c5c6b !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transition:
+    background-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.react-flow__handle:hover {
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  transform: scale(1.22);
+}
+
+/* xterm obsidian terminal surface */
+.xterm {
+  height: 100%;
+  padding: 10px 12px;
+}
+
+.xterm-viewport {
+  background-color: #09090c !important;
+}
+
+@keyframes nx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.nx-toast-in {
+  animation: nx-toast-in 180ms var(--nx-ease-out);
+}
+
+/* Honour the OS "reduce motion" setting for every animation and transition in the app. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keyboard focus on the orchestration canvas (React Flow nodes/edges are tabbable). */
+.react-flow__node:focus-visible {
+  outline: none;
+}
+.react-flow__node:focus-visible > * {
+  box-shadow:
+    0 0 0 2px #0a0a0a,
+    0 0 0 4px rgba(255, 255, 255, 0.75);
+}
+.react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
+}
+.react-flow__edge:focus-visible {
+  outline: none;
+}

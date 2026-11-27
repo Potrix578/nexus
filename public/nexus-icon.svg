@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <radialGradient id="nxBgGlow" cx="50%" cy="12%" r="76%" fx="50%" fy="8%">
+      <stop offset="0%" stop-color="#24293D" />
+      <stop offset="46%" stop-color="#101119" />
+      <stop offset="100%" stop-color="#060609" />
+    </radialGradient>
+    <radialGradient id="nxCyanBloom" cx="62%" cy="8%" r="60%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="nxRim" x1="256" y1="20" x2="256" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="nxPillarLeft" x1="163" y1="126" x2="163" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1F5F9" />
+      <stop offset="100%" stop-color="#949AB0" />
+    </linearGradient>
+    <linearGradient id="nxPillarRight" x1="349" y1="208" x2="349" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD2E2" />
+      <stop offset="100%" stop-color="#7B8299" />
+    </linearGradient>
+    <linearGradient id="nxBridge" x1="138" y1="126" x2="374" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="56%" stop-color="#F0F7FF" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+    <linearGradient id="nxSpark" x1="320" y1="126" x2="378" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <filter id="nxBridgeShadow" x="100" y="96" width="312" height="320" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#030408" flood-opacity="0.72" />
+    </filter>
+    <clipPath id="nxSquircleClip">
+      <rect x="20" y="20" width="472" height="472" rx="112" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Obsidian Squircle -->
+  <g clip-path="url(#nxSquircleClip)">
+    <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#nxBgGlow)" />
+    <rect x="20" y="20" width="472" height="472" rx="112" fill="url(#nxCyanBloom)" />
+
+    <!-- Delicate Inner Bevel Frame -->
+    <rect x="44" y="44" width="424" height="424" rx="90" stroke="#FFFFFF" stroke-opacity="0.055" stroke-width="2" />
+
+    <!-- Left Pillar (flush x=134..192, y=126..386) -->
+    <rect x="134" y="126" width="58" height="260" rx="16" fill="url(#nxPillarLeft)" />
+
+    <!-- Right Lower Pillar (flush x=320..378, y=208..386) -->
+    <rect x="320" y="208" width="58" height="178" rx="16" fill="url(#nxPillarRight)" />
+
+    <!-- Sculpted Interlocking Diagonal Ribbon (flush with both pillars, soft realistic drop shadow) -->
+    <g filter="url(#nxBridgeShadow)">
+      <path
+        d="M150 126H192C198.5 126 204.5 129.2 208.2 134.5L375 362.5C382.2 372.4 375.2 386 363 386H320C313.5 386 307.5 382.8 303.8 377.5L137 149.5C129.8 139.6 136.8 126 150 126Z"
+        fill="url(#nxBridge)"
+      />
+    </g>
+
+    <!-- Electric Ice-Cyan Nexus Focal Node (Top-Right Anchor, flush x=320..378, y=126..184) -->
+    <rect x="320" y="126" width="58" height="58" rx="16" fill="url(#nxSpark)" />
+    <rect x="321.5" y="127.5" width="55" height="55" rx="14.5" stroke="#E0F2FE" stroke-opacity="0.65" stroke-width="2.2" />
+  </g>
+
+  <!-- Crisp Specular Squircle Rim -->
+  <rect x="21.5" y="21.5" width="469" height="469" rx="110.5" stroke="url(#nxRim)" stroke-width="3" />
+</svg>

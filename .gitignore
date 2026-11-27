@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+target/
+src-tauri/target/
+*.local
+
+# Rust / Cargo
+Cargo.lock.bak
+**/*.rs.bk
+
+# SQLite local dev databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Temporary worktrees / test artifacts
+.nexus-test-tmp/
+
+# Local presentation media
+NEXUS_Presentation.mp4
