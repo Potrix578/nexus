@@ -817,7 +817,7 @@ impl GitManager {
 
     pub async fn get_context_status(&self, dir: &Path) -> NexusResult<GitContextStatus> {
         let (code, out, stderr) = self
-            .run_git(dir, &["status", "--porcelain=v1", "--branch"])
+            .run_git(dir, &["status", "--porcelain=v1", "--branch", "-uall"])
             .await?;
         if code != 0 {
             return Err(NexusError::GitFailed(format!(
