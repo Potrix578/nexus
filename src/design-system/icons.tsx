@@ -25,6 +25,438 @@ export function NexusGlyph({ className }: { className?: string }) {
 }
 
 /**
+ * Bespoke Obsidian Precision duotone chrome & toolbar icons (20×20 integer grid).
+ * Designed with translucent fill planes + crisp 1.55px strokes so every silhouette
+ * reads effortlessly at 16px on dark surfaces and active light pills alike.
+ */
+export function WorkspaceModeIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <rect
+        x="2.2"
+        y="3.2"
+        width="15.6"
+        height="13.6"
+        rx="2.8"
+        stroke="currentColor"
+        strokeWidth="1.55"
+      />
+      <path
+        d="M5 3.9H8.8V16.1H5C3.9 16.1 3 15.2 3 14.1V5.9C3 4.8 3.9 3.9 5 3.9Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
+      <path d="M8.8 3.6V16.4" stroke="currentColor" strokeWidth="1.45" />
+      <path
+        d="M11.3 8.1L13.5 10L11.3 11.9"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.9 11.9H15.4"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function DagModeIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M7 5.5C10.5 5.5 10 10 12.8 10M7 14.5C10.5 14.5 10 10 12.8 10"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="4.8"
+        cy="5.5"
+        r="2.15"
+        fill="currentColor"
+        fillOpacity="0.24"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="4.8"
+        cy="14.5"
+        r="2.15"
+        fill="currentColor"
+        fillOpacity="0.24"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="15.2"
+        cy="10"
+        r="2.45"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+export function PreviewWindowIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M2.6 5.8C2.6 4.4 3.7 3.3 5.1 3.3H14.9C16.3 3.3 17.4 4.4 17.4 5.8V7.3H2.6V5.8Z"
+        fill="currentColor"
+        fillOpacity="0.22"
+      />
+      <rect
+        x="2.4"
+        y="3.2"
+        width="15.2"
+        height="13.6"
+        rx="2.8"
+        stroke="currentColor"
+        strokeWidth="1.55"
+      />
+      <path d="M2.6 7.4H17.4" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="5.2" cy="5.3" r="0.85" fill="currentColor" />
+      <circle cx="7.6" cy="5.3" r="0.85" fill="currentColor" fillOpacity="0.6" />
+      <path
+        d="M8.7 9.9L12.7 12.1L8.7 14.3V9.9Z"
+        fill="currentColor"
+        fillOpacity="0.28"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function DiffChangesIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      {/* Upper added diff hunk */}
+      <rect
+        x="2.2"
+        y="2.7"
+        width="13.2"
+        height="6.4"
+        rx="2.1"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M5.7 4.4V7.4M4.2 5.9H7.2"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9.6 5.9H13"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeOpacity="0.72"
+      />
+      {/* Lower removed diff hunk (staggered right) */}
+      <rect
+        x="4.6"
+        y="10.9"
+        width="13.2"
+        height="6.4"
+        rx="2.1"
+        fill="currentColor"
+        fillOpacity="0.1"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M7.1 14.1H10.1"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12.3 14.1H15.3"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeOpacity="0.72"
+      />
+    </svg>
+  );
+}
+
+export function SplitRightIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M10.2 3.8H14.8C16 3.8 17 4.8 17 6V14C17 15.2 16 16.2 14.8 16.2H10.2V3.8Z"
+        fill="currentColor"
+        fillOpacity="0.24"
+      />
+      <rect
+        x="2.4"
+        y="3.2"
+        width="15.2"
+        height="13.6"
+        rx="2.8"
+        stroke="currentColor"
+        strokeWidth="1.55"
+      />
+      <path d="M10 3.5V16.5" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M13.6 8.3V11.7M11.9 10H15.3"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SplitDownIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M3 10.2H17V14C17 15.2 16 16.2 14.8 16.2H5.2C4 16.2 3 15.2 3 14V10.2Z"
+        fill="currentColor"
+        fillOpacity="0.24"
+      />
+      <rect
+        x="2.4"
+        y="3.2"
+        width="15.2"
+        height="13.6"
+        rx="2.8"
+        stroke="currentColor"
+        strokeWidth="1.55"
+      />
+      <path d="M2.7 10H17.3" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10 11.7V14.9M8.4 13.3H11.6"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SplitPresetsIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <rect
+        x="2.4"
+        y="3"
+        width="6.4"
+        height="14"
+        rx="2"
+        fill="currentColor"
+        fillOpacity="0.24"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <rect
+        x="11.2"
+        y="3"
+        width="6.4"
+        height="5.8"
+        rx="1.8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <rect
+        x="11.2"
+        y="11.2"
+        width="6.4"
+        height="5.8"
+        rx="1.8"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
+
+export function ExplorerTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M2.4 5.5C2.4 4.4 3.3 3.5 4.4 3.5H8C8.6 3.5 9.1 3.8 9.5 4.3L10.5 5.5H15.6C16.7 5.5 17.6 6.4 17.6 7.5V14.5C17.6 15.6 16.7 16.5 15.6 16.5H4.4C3.3 16.5 2.4 15.6 2.4 14.5V5.5Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M2.7 8.4H17.3"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeOpacity="0.65"
+      />
+    </svg>
+  );
+}
+
+export function SearchCodeTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <circle
+        cx="8.8"
+        cy="8.8"
+        r="5.6"
+        fill="currentColor"
+        fillOpacity="0.16"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M6.3 7.3A3.2 3.2 0 0 1 8.6 5.6"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M13 13L17.1 17.1"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function GitChangesTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M5.6 6.9V13.1M14.4 8.9C14.4 12.1 11.4 13.1 7.7 14.2"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="5.6"
+        cy="4.8"
+        r="2.1"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="5.6"
+        cy="15.2"
+        r="2.1"
+        fill="currentColor"
+        fillOpacity="0.22"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="14.4"
+        cy="6.8"
+        r="2.2"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+export function LivePortsTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <circle cx="10" cy="10" r="4.5" fill="currentColor" fillOpacity="0.16" />
+      <circle cx="10" cy="10" r="2.1" fill="currentColor" />
+      <path
+        d="M6.4 6.6A5.1 5.1 0 0 0 6.4 13.4M13.6 6.6A5.1 5.1 0 0 1 13.6 13.4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.1 4.4A8.2 8.2 0 0 0 4.1 15.6M15.9 4.4A8.2 8.2 0 0 1 15.9 15.6"
+        stroke="currentColor"
+        strokeOpacity="0.58"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function AgentsTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      <path
+        d="M10 2.3L16.7 6.15V13.85L10 17.7L3.3 13.85V6.15L10 2.3Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+        stroke="currentColor"
+        strokeWidth="1.55"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 5.5C10.55 8.15 11.85 9.45 14.5 10C11.85 10.55 10.55 11.85 10 14.5C9.45 11.85 8.15 10.55 5.5 10C8.15 9.45 9.45 8.15 10 5.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export function PromptLibraryTabIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={cn(className, 'shrink-0')} aria-hidden="true">
+      {/* Stacked back prompt sheet hint */}
+      <path
+        d="M5.4 5.2V4.4C5.4 3.4 6.2 2.6 7.2 2.6H12.2"
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="1.45"
+        strokeLinecap="round"
+      />
+      {/* Main prompt card */}
+      <rect
+        x="2.5"
+        y="5.6"
+        width="12.6"
+        height="11.6"
+        rx="2.6"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.55"
+      />
+      {/* Prompt chevron + cursor */}
+      <path
+        d="M5.6 9.6L7.9 11.4L5.6 13.2M9.5 13.2H12.1"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Precision 4-point spark at top-right */}
+      <path
+        d="M15.8 1.9C16.1 3.3 16.7 3.9 18.1 4.2C16.7 4.5 16.1 5.1 15.8 6.5C15.5 5.1 14.9 4.5 13.5 4.2C14.9 3.9 15.5 3.3 15.8 1.9Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/**
  * Bespoke brand-faithful geometric icons for each supported coding agent CLI.
  */
 export function AgentProviderIcon({

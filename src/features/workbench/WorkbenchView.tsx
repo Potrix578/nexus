@@ -2,20 +2,14 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   ArrowRight,
-  Bot,
   Code2,
-  Columns2,
   Database,
-  FileDiff,
   FolderGit2,
   GitBranch,
-  Globe,
-  LayoutGrid,
   Maximize2,
   Minimize2,
   Play,
   Plus,
-  Rows2,
   Terminal,
   X,
 } from 'lucide-react';
@@ -31,7 +25,16 @@ import {
   Tip,
 } from '@/design-system/primitives';
 import { cn } from '@/design-system/cn';
-import { AgentProviderIcon, FileTypeIcon } from '@/design-system/icons';
+import {
+  AgentProviderIcon,
+  AgentsTabIcon,
+  DiffChangesIcon,
+  FileTypeIcon,
+  PreviewWindowIcon,
+  SplitDownIcon,
+  SplitPresetsIcon,
+  SplitRightIcon,
+} from '@/design-system/icons';
 import { LauncherActivity } from '@/features/workbench/LauncherActivity';
 import { XtermPane } from '@/features/terminals/XtermPane';
 import { WorkbenchPreviewTab } from '@/features/workbench/WorkbenchPreviewTab';
@@ -276,9 +279,9 @@ function PaneSurface({
                         <Terminal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       )
                     ) : tab.kind === 'diff' ? (
-                      <FileDiff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <DiffChangesIcon className="w-3.5 h-3.5" />
                     ) : tab.kind === 'preview' ? (
-                      <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <PreviewWindowIcon className="w-3.5 h-3.5" />
                     ) : (
                       <FileTypeIcon path={tab.path} className="w-3.5 h-3.5" />
                     )}
@@ -422,7 +425,7 @@ function PaneSurface({
                   }
                   className="flex items-center gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
-                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                  <PreviewWindowIcon className="w-4 h-4" />
                   Preview Browser ({defaultPreviewUrl.replace(/^https?:\/\//, '')})
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
@@ -431,7 +434,7 @@ function PaneSurface({
                   }
                   className="flex items-center gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
-                  <FileDiff className="w-3.5 h-3.5" aria-hidden="true" />
+                  <DiffChangesIcon className="w-4 h-4" />
                   All Changes (Diff)
                 </DropdownMenu.Item>
                 {scripts.length > 0 && (
@@ -485,9 +488,9 @@ function PaneSurface({
                   splitDirection: pane.tabs.length > 0 ? 'vertical' : undefined,
                 })
               }
-              className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[#A8A8BA] hover:text-white hover:bg-white/[0.09] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
             >
-              <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+              <PreviewWindowIcon className="w-4 h-4" />
             </button>
           </Tip>
           <Tip label="All Changes (Diff)">
@@ -495,19 +498,20 @@ function PaneSurface({
               type="button"
               aria-label="Open all Git changes"
               onClick={() => void openDiffInWorkbench(workspaceId, worktreeId, undefined, pane.id)}
-              className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[#A8A8BA] hover:text-white hover:bg-white/[0.09] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
             >
-              <FileDiff className="w-3.5 h-3.5" aria-hidden="true" />
+              <DiffChangesIcon className="w-4 h-4" />
             </button>
           </Tip>
+          <span className="w-px h-3.5 bg-white/[0.11] mx-1 shrink-0" aria-hidden="true" />
           <Tip label="Split right" shortcut="Ctrl+D">
             <button
               type="button"
               aria-label="Split pane right"
               onClick={() => handleSplit('vertical')}
-              className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[#A8A8BA] hover:text-white hover:bg-white/[0.09] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
             >
-              <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <SplitRightIcon className="w-4 h-4" />
             </button>
           </Tip>
           <Tip label="Split down" shortcut="Ctrl+Shift+D">
@@ -515,9 +519,9 @@ function PaneSurface({
               type="button"
               aria-label="Split pane down"
               onClick={() => handleSplit('horizontal')}
-              className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[#A8A8BA] hover:text-white hover:bg-white/[0.09] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
             >
-              <Rows2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <SplitDownIcon className="w-4 h-4" />
             </button>
           </Tip>
           <DropdownMenu.Root>
@@ -526,9 +530,9 @@ function PaneSurface({
                 type="button"
                 aria-label="Split layout presets"
                 title="Split layout presets"
-                className="w-6.5 h-6.5 rounded-[6px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.08] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+                className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[#A8A8BA] hover:text-white hover:bg-white/[0.09] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
               >
-                <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
+                <SplitPresetsIcon className="w-4 h-4" />
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
@@ -545,7 +549,7 @@ function PaneSurface({
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
                   <span className="flex items-center gap-2">
-                    <Globe className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <PreviewWindowIcon className="w-4 h-4 text-[#38BDF8]" />
                     Agent + Live Preview
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7F7F8E]">1×2</span>
@@ -565,7 +569,7 @@ function PaneSurface({
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
                   <span className="flex items-center gap-2">
-                    <LayoutGrid className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                    <SplitPresetsIcon className="w-4 h-4 text-[#FBBF24]" />
                     2×2 Terminal Grid
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7F7F8E]">4 panes</span>
@@ -629,7 +633,7 @@ function PaneSurface({
                       }
                       className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#FBBF24]/[0.11] hover:bg-[#FBBF24]/[0.18] border border-[#FBBF24]/30 text-[11px] font-mono text-[#FCD34D] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/50"
                     >
-                      <FileDiff className="w-3 h-3" aria-hidden="true" />
+                      <DiffChangesIcon className="w-3.5 h-3.5" />
                       {changedFilesCount} modified
                     </button>
                   )}
@@ -712,7 +716,7 @@ function PaneSurface({
                     className="h-10 px-3.5 rounded-[9px]"
                     onClick={() => handleSplit('vertical')}
                   >
-                    <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <SplitRightIcon className="w-4 h-4" />
                     Split Pane
                   </Button>
 
@@ -775,12 +779,11 @@ function PaneSurface({
                 >
                   <div className="flex items-center justify-between text-[11.5px] text-[#8E8E9C]">
                     <span>Changes</span>
-                    <FileDiff
+                    <DiffChangesIcon
                       className={cn(
-                        'w-3.5 h-3.5',
-                        changedFilesCount > 0 ? 'text-[#FBBF24]' : 'text-[#7F7F8E]',
+                        'w-4 h-4',
+                        changedFilesCount > 0 ? 'text-[#FBBF24]' : 'text-[#8E8E9C]',
                       )}
-                      aria-hidden="true"
                     />
                   </div>
                   <div className="mt-2 text-[22px] font-semibold tracking-[-0.03em] text-[#F4F4F6] tabular-nums leading-none">
@@ -813,12 +816,11 @@ function PaneSurface({
                 >
                   <div className="flex items-center justify-between text-[11.5px] text-[#8E8E9C]">
                     <span>Agents Ready</span>
-                    <Bot
+                    <AgentsTabIcon
                       className={cn(
-                        'w-3.5 h-3.5',
-                        installedAgents.length > 0 ? 'text-[#34D399]' : 'text-[#7F7F8E]',
+                        'w-4 h-4',
+                        installedAgents.length > 0 ? 'text-[#34D399]' : 'text-[#8E8E9C]',
                       )}
-                      aria-hidden="true"
                     />
                   </div>
                   <div className="mt-2 text-[22px] font-semibold tracking-[-0.03em] text-[#F4F4F6] tabular-nums leading-none">
@@ -846,12 +848,11 @@ function PaneSurface({
                 >
                   <div className="flex items-center justify-between text-[11.5px] text-[#8E8E9C]">
                     <span>Local Servers</span>
-                    <Globe
+                    <PreviewWindowIcon
                       className={cn(
-                        'w-3.5 h-3.5',
-                        listeningPorts.length > 0 ? 'text-[#38BDF8]' : 'text-[#7F7F8E]',
+                        'w-4 h-4',
+                        listeningPorts.length > 0 ? 'text-[#38BDF8]' : 'text-[#8E8E9C]',
                       )}
-                      aria-hidden="true"
                     />
                   </div>
                   <div className="mt-2 text-[22px] font-semibold tracking-[-0.03em] text-[#F4F4F6] tabular-nums leading-none">
@@ -1150,7 +1151,7 @@ export function WorkbenchView() {
 
             <div className="p-3.5 bg-[#121217]">
               <div className="flex items-center gap-1.5 text-[11px] text-[#8E8E9C]">
-                <Bot className="w-3 h-3" aria-hidden="true" />
+                <AgentsTabIcon className="w-3.5 h-3.5" />
                 <span>Detected CLIs</span>
               </div>
               <div className="font-mono text-[11.5px] text-[#F4F4F6] mt-1 truncate">

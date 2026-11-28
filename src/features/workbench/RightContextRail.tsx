@@ -5,31 +5,24 @@ import {
   ArchiveRestore,
   ArrowDown,
   ArrowUp,
-  Bot,
   Check,
   ChevronDown,
   ChevronRight,
   Code2,
-  Columns2,
   Download,
   ExternalLink,
-  FileDiff,
   FilePlus,
-  FolderOpen,
   FolderPlus,
   GitBranch,
   GitCommitHorizontal,
   GitPullRequest,
-  Globe,
   History,
   Minus,
   Pencil,
   Play,
   Plus,
-  Radio,
   RefreshCw,
   Search,
-  Sparkles,
   Terminal,
   Trash2,
   Undo2,
@@ -48,7 +41,20 @@ import {
   Tip,
 } from '@/design-system/primitives';
 import { cn } from '@/design-system/cn';
-import { AgentProviderIcon, FileTypeIcon, FolderTypeIcon } from '@/design-system/icons';
+import {
+  AgentProviderIcon,
+  AgentsTabIcon,
+  DiffChangesIcon,
+  ExplorerTabIcon,
+  FileTypeIcon,
+  FolderTypeIcon,
+  GitChangesTabIcon,
+  LivePortsTabIcon,
+  PreviewWindowIcon,
+  PromptLibraryTabIcon,
+  SearchCodeTabIcon,
+  SplitRightIcon,
+} from '@/design-system/icons';
 import { formatRelativeTime } from '@/design-system/format';
 import { formatIpcError, nexusApi } from '@/services/ipc';
 import { useNexusStore, type RightContextTab } from '@/stores/useNexusStore';
@@ -796,31 +802,36 @@ export function RightContextRail() {
 
   return (
     <div className="h-full flex flex-col bg-[#101015] text-[#F4F4F6]">
-      {/* Compact Icon Tab Strip (Files · Search · Changes · Ports · Agents) */}
+      {/* Compact Icon Tab Strip (Files · Search · Changes · Ports · Agents · Prompts) */}
       <div className="h-10 px-2 flex items-center justify-between border-b border-white/[0.08] bg-[#0E0E12] shrink-0">
         <div role="tablist" aria-label="Context rail panels" className="flex items-center gap-1">
           {(
             [
-              ['files', 'Files', undefined, <FolderOpen key="f" className="w-3.5 h-3.5" aria-hidden="true" />],
-              ['search', 'Search (Ctrl+Shift+F)', undefined, <Search key="s" className="w-3.5 h-3.5" aria-hidden="true" />],
+              ['files', 'Files', undefined, <ExplorerTabIcon key="f" className="w-4 h-4" />],
+              [
+                'search',
+                'Search (Ctrl+Shift+F)',
+                undefined,
+                <SearchCodeTabIcon key="s" className="w-4 h-4" />,
+              ],
               [
                 'changes',
                 'Git Changes',
                 totalChanged > 0 ? totalChanged : undefined,
-                <FileDiff key="c" className="w-3.5 h-3.5" aria-hidden="true" />,
+                <GitChangesTabIcon key="c" className="w-4 h-4" />,
               ],
               [
                 'ports',
                 'Listening Ports & Preview',
                 listeningPorts.length > 0 ? listeningPorts.length : undefined,
-                <Radio key="p" className="w-3.5 h-3.5" aria-hidden="true" />,
+                <LivePortsTabIcon key="p" className="w-4 h-4" />,
               ],
-              ['agents', 'Agents', undefined, <Bot key="a" className="w-3.5 h-3.5" aria-hidden="true" />],
+              ['agents', 'Agents', undefined, <AgentsTabIcon key="a" className="w-4 h-4" />],
               [
                 'prompts',
                 'Prompt Library',
                 undefined,
-                <Sparkles key="pr" className="w-3.5 h-3.5" aria-hidden="true" />,
+                <PromptLibraryTabIcon key="pr" className="w-4 h-4" />,
               ],
             ] as Array<[RightContextTab, string, number | undefined, React.ReactNode]>
           ).map(([id, label, count, icon]) => {
@@ -834,20 +845,20 @@ export function RightContextRail() {
                   aria-label={label}
                   onClick={() => setRightContextTab(id)}
                   className={cn(
-                    'h-7 px-2 rounded-[7px] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
+                    'h-7.5 px-2 rounded-[7px] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                     active
-                      ? 'bg-[#1E1E26] border border-white/[0.15] text-[#FFFFFF]'
-                      : 'border border-transparent text-[#8E8E9C] hover:text-[#FFFFFF] hover:bg-white/[0.06]',
+                      ? 'bg-[#1F1F2A] border border-white/[0.18] text-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+                      : 'border border-transparent text-[#A2A2B4] hover:text-[#FFFFFF] hover:bg-white/[0.07]',
                   )}
                 >
                   {icon}
                   {count !== undefined && (
                     <span
                       className={cn(
-                        'font-mono text-[11px] px-1 rounded-full tabular-nums',
+                        'font-mono text-[10.5px] leading-none px-1.5 py-[2px] rounded-full tabular-nums font-medium',
                         id === 'changes'
                           ? 'bg-[#FBBF24]/20 text-[#FDE68A]'
-                          : 'bg-[#38BDF8]/20 text-[#BAE6FD]',
+                          : 'bg-[#38BDF8]/22 text-[#BAE6FD]',
                       )}
                     >
                       {count}
@@ -989,7 +1000,7 @@ export function RightContextRail() {
                   }
                   className="flex items-center gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#D4D4DC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
-                  <FolderOpen className="w-3.5 h-3.5 text-[#8E8E9C]" aria-hidden="true" />
+                  <ExplorerTabIcon className="w-3.5 h-3.5 text-[#8E8E9C]" />
                   <span>File Explorer</span>
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
@@ -1266,7 +1277,7 @@ export function RightContextRail() {
                       variant="secondary"
                       onClick={() => void openDiffInWorkbench(activeWs.id, activeWt?.id ?? null)}
                     >
-                      <FileDiff className="w-3 h-3" aria-hidden="true" />
+                      <DiffChangesIcon className="w-3.5 h-3.5" />
                       Diff
                     </Button>
                   </>
@@ -1546,7 +1557,7 @@ export function RightContextRail() {
                             })
                           }
                         >
-                          <Globe className="w-3 h-3" />
+                          <PreviewWindowIcon className="w-3.5 h-3.5" />
                           View
                         </Button>
                       </Tip>
@@ -1564,7 +1575,7 @@ export function RightContextRail() {
                             })
                           }
                         >
-                          <Columns2 className="w-3 h-3" />
+                          <SplitRightIcon className="w-3.5 h-3.5" />
                         </Button>
                       </Tip>
                     </div>
@@ -1651,7 +1662,7 @@ export function RightContextRail() {
                               })
                             }
                           >
-                            <Columns2 className="w-3 h-3" />
+                            <SplitRightIcon className="w-3.5 h-3.5" />
                           </Button>
                         </Tip>
                       </div>

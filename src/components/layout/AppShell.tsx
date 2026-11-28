@@ -3,17 +3,14 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   Activity,
   BarChart3,
-  Bot,
   ChevronDown,
   ChevronRight,
   Code2,
   Command,
   Database,
   ExternalLink,
-  FileDiff,
   FolderGit2,
   GitBranch,
-  Globe,
   LayoutDashboard,
   MessageSquare,
   MoreHorizontal,
@@ -27,11 +24,17 @@ import {
   ShieldAlert,
   Terminal,
   Trash2,
-  Workflow,
 } from 'lucide-react';
 
 import { cn } from '@/design-system/cn';
-import { AgentProviderIcon } from '@/design-system/icons';
+import {
+  AgentProviderIcon,
+  AgentsTabIcon,
+  DagModeIcon,
+  DiffChangesIcon,
+  PreviewWindowIcon,
+  WorkspaceModeIcon,
+} from '@/design-system/icons';
 import {
   Badge,
   Button,
@@ -77,11 +80,11 @@ const MORE_MENU_ITEMS: Array<{
   { id: 'command_center', label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
   { id: 'sessions', label: 'Sessions', icon: <Activity className="w-3.5 h-3.5" /> },
   { id: 'git_worktrees', label: 'Worktrees', icon: <GitBranch className="w-3.5 h-3.5" /> },
-  { id: 'code_review', label: 'Code Review', icon: <FileDiff className="w-3.5 h-3.5" /> },
+  { id: 'code_review', label: 'Code Review', icon: <DiffChangesIcon className="w-4 h-4" /> },
   { id: 'editor', label: 'Editor', icon: <Code2 className="w-3.5 h-3.5" /> },
   { id: 'terminals', label: 'Terminals', icon: <Terminal className="w-3.5 h-3.5" /> },
   { id: 'workspaces', label: 'Repositories', icon: <FolderGit2 className="w-3.5 h-3.5" /> },
-  { id: 'agents', label: 'Agents', icon: <Bot className="w-3.5 h-3.5" /> },
+  { id: 'agents', label: 'Agents', icon: <AgentsTabIcon className="w-4 h-4" /> },
   { id: 'usage', label: 'Usage', icon: <BarChart3 className="w-3.5 h-3.5" /> },
   { id: 'settings', label: 'Settings', icon: <Settings className="w-3.5 h-3.5" /> },
 ];
@@ -348,10 +351,10 @@ export function AppShell({
                   'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                   activeNav === 'workbench'
                     ? 'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEF] text-[#060608] font-semibold shadow-[0_2px_10px_rgba(255,255,255,0.18)]'
-                    : 'text-[#9A9AA8] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
+                    : 'text-[#A8A8BA] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
                 )}
               >
-                <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                <WorkspaceModeIcon className="w-4 h-4" />
                 <span>Workspace</span>
               </button>
               <button
@@ -362,10 +365,10 @@ export function AppShell({
                   'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                   activeNav === 'orchestration'
                     ? 'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEF] text-[#060608] font-semibold shadow-[0_2px_10px_rgba(255,255,255,0.18)]'
-                    : 'text-[#9A9AA8] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
+                    : 'text-[#A8A8BA] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
                 )}
               >
-                <Workflow className="w-3.5 h-3.5" aria-hidden="true" />
+                <DagModeIcon className="w-4 h-4" />
                 <span>DAG</span>
               </button>
 
@@ -427,7 +430,7 @@ export function AppShell({
                           }
                           className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-[7px] text-[12px] text-[#D4D4DC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.1] data-[highlighted]:text-white"
                         >
-                          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                          <PreviewWindowIcon className="w-4 h-4" />
                           <span>Open Live Preview</span>
                         </DropdownMenu.Item>
                       </>
@@ -627,7 +630,7 @@ export function AppShell({
                         : 'text-[#8E8E9C] hover:text-white hover:bg-white/[0.07]',
                     )}
                   >
-                    <Terminal className="w-4 h-4" aria-hidden="true" />
+                    <WorkspaceModeIcon className="w-4 h-4" />
                   </button>
                 </Tip>
                 <Tip label="Orchestration (DAG)" side="right">
@@ -642,7 +645,7 @@ export function AppShell({
                         : 'text-[#8E8E9C] hover:text-white hover:bg-white/[0.07]',
                     )}
                   >
-                    <Workflow className="w-4 h-4" aria-hidden="true" />
+                    <DagModeIcon className="w-4 h-4" />
                   </button>
                 </Tip>
                 <Tip label="Jump to worktree" shortcut="Ctrl+J" side="right">
@@ -667,7 +670,7 @@ export function AppShell({
                         : 'text-[#8E8E9C] hover:text-white hover:bg-white/[0.07]',
                     )}
                   >
-                    <Bot className="w-4 h-4" aria-hidden="true" />
+                    <AgentsTabIcon className="w-4 h-4" />
                   </button>
                 </Tip>
                 <div className="mt-auto flex flex-col items-center gap-1 pb-2">
@@ -900,7 +903,7 @@ export function AppShell({
                                             className="flex items-center gap-0.5 text-[#FCD34D]"
                                             title={`${primaryDirty} changed file${primaryDirty === 1 ? '' : 's'}`}
                                           >
-                                            <FileDiff className="w-3 h-3" aria-hidden="true" />
+                                            <DiffChangesIcon className="w-3.5 h-3.5" />
                                             {primaryDirty}
                                           </span>
                                         )}
@@ -942,7 +945,7 @@ export function AppShell({
                                         }}
                                         className="w-5.5 h-5.5 rounded-[4px] flex items-center justify-center text-[#A4A4B2] hover:text-white hover:bg-white/[0.12] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
                                       >
-                                        <FileDiff className="w-3 h-3" aria-hidden="true" />
+                                        <DiffChangesIcon className="w-3.5 h-3.5" />
                                       </button>
                                     </Tip>
                                   </div>
@@ -1023,7 +1026,7 @@ export function AppShell({
                                               className="flex items-center gap-0.5 text-[#FCD34D]"
                                               title={`${wt.changed_files_count} changed file${wt.changed_files_count === 1 ? '' : 's'}`}
                                             >
-                                              <FileDiff className="w-3 h-3" aria-hidden="true" />
+                                              <DiffChangesIcon className="w-3.5 h-3.5" />
                                               {wt.changed_files_count}
                                             </span>
                                           )}
@@ -1068,7 +1071,7 @@ export function AppShell({
                                           }}
                                           className="w-5.5 h-5.5 rounded-[4px] flex items-center justify-center text-[#A4A4B2] hover:text-white hover:bg-white/[0.12] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
                                         >
-                                          <FileDiff className="w-3 h-3" aria-hidden="true" />
+                                          <DiffChangesIcon className="w-3.5 h-3.5" />
                                         </button>
                                       </Tip>
                                       <Tip label="Remove worktree">
@@ -1119,7 +1122,7 @@ export function AppShell({
                           : 'bg-[#0F0F14] border-white/[0.08] text-[#9A9AA8] hover:text-white hover:bg-[#191920] hover:border-white/[0.16]',
                       )}
                     >
-                      <Bot className="w-3.5 h-3.5" aria-hidden="true" />
+                      <AgentsTabIcon className="w-4 h-4" />
                     </button>
                   </Tip>
                   <Tip label="Usage">
@@ -1245,7 +1248,7 @@ export function AppShell({
                 </span>
               ) : (
                 <>
-                  <Bot className="w-3 h-3 text-[#8E8E9C] shrink-0" aria-hidden="true" />
+                  <AgentsTabIcon className="w-3.5 h-3.5 text-[#8E8E9C]" />
                   <span className="truncate">
                     {installedAgents.length}/{detectedAgents.length} agents
                   </span>
