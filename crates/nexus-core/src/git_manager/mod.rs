@@ -1530,18 +1530,33 @@ pub fn build_pull_request_url(remote_url: &str, branch: &str, base: &str) -> Opt
     }
 }
 
-pub fn open_url_in_browser(url: &str) -> NexusResult<()> {
+/// Rejects anything but a plain http(s) URL. Whitespace, quotes and control characters are never
+/// valid in a URL and are exactly what an argument-smuggling payload needs.
+pub fn validate_browser_url(url: &str) -> NexusResult<()> {
     if !url.starts_with("https://") && !url.starts_with("http://") {
         return Err(NexusError::Validation(
             "only http(s) URLs can be opened in browser".to_string(),
         ));
     }
+    if url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"') {
+        return Err(NexusError::Validation(
+            "URL contains characters that are not allowed".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+pub fn open_url_in_browser(url: &str) -> NexusResult<()> {
+    validate_browser_url(url)?;
     #[cfg(windows)]
     {
+        // Not `cmd.exe /C start`: cmd treats `&`, `|` and `^` in the URL as shell syntax, so a
+        // query string (or a crafted git remote used for PR links) could run arbitrary commands.
+        // FileProtocolHandler hands the URL straight to the default browser, no shell involved.
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        std::process::Command::new("cmd.exe")
-            .args(["/C", "start", "", url])
+        std::process::Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", url])
             .creation_flags(CREATE_NO_WINDOW)
             .spawn()
             .map_err(|e| NexusError::Process(format!("failed to open browser: {e}")))?;
@@ -1903,5 +1918,25 @@ mod tests {
             Some("https://bitbucket.org/acme/nexus/pull-requests/new?source=feat/y&dest=main")
         );
         assert!(build_pull_request_url("file:///tmp/local", "main", "main").is_none());
+    }
+}
+
+#[cfg(test)]
+mod browser_url_tests {
+    use super::validate_browser_url;
+
+    #[test]
+    fn accepts_plain_urls_with_query_strings() {
+        assert!(validate_browser_url("https://github.com/o/r/issues/new?title=a&body=b%20c").is_ok());
+        assert!(validate_browser_url("http://localhost:5173/").is_ok());
+    }
+
+    #[test]
+    fn rejects_other_schemes_and_smuggled_arguments() {
+        assert!(validate_browser_url("file:///C:/Windows/System32/calc.exe").is_err());
+        assert!(validate_browser_url("javascript:alert(1)").is_err());
+        assert!(validate_browser_url("https://x.com/\" & calc").is_err());
+        assert!(validate_browser_url("https://x.com/ a").is_err());
+        assert!(validate_browser_url("https://x.com/\nb").is_err());
     }
 }
