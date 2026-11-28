@@ -15,6 +15,7 @@ import {
   GitBranch,
   Globe,
   LayoutDashboard,
+  MessageSquare,
   MoreHorizontal,
   PanelBottom,
   PanelLeft,
@@ -45,6 +46,8 @@ import { workbenchContextKey } from '@/features/workbench/layoutTree';
 import { BottomDock } from '@/components/layout/BottomDock';
 import { CommandPalette } from '@/components/layout/CommandPalette';
 import { ShortcutsDialog } from '@/components/layout/ShortcutsDialog';
+import { BestOfDialog } from '@/features/best-of/BestOfDialog';
+import { sendFeedback } from '@/lib/feedback';
 import { Toaster } from '@/components/feedback/Toaster';
 import { WindowControls } from '@/components/layout/WindowControls';
 import { NewWorktreeModal } from '@/features/workbench/NewWorktreeModal';
@@ -494,24 +497,10 @@ export function AppShell({
               >
                 <Badge tone="cyan">
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse"
+                    className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] animate-pulse"
                     aria-hidden="true"
                   />
                   {runningSessions} running
-                </Badge>
-              </button>
-            )}
-
-            {pendingApprovals > 0 && (
-              <button
-                type="button"
-                aria-label={`${pendingApprovals} pending approvals`}
-                onClick={() => setBottomTab('approvals')}
-                className="cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/55"
-              >
-                <Badge tone="amber">
-                  <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                  {pendingApprovals} pending
                 </Badge>
               </button>
             )}
@@ -581,9 +570,9 @@ export function AppShell({
         )}
 
         {hasInterruptedRecovery && recoveryReport && (
-          <div className="mx-2 mb-1.5 px-3.5 py-2 rounded-[8px] bg-[#131318] border border-[#FBBF24]/28 text-[12px] text-[#F4F4F6] flex items-center justify-between gap-3">
+          <div className="mx-2 mb-1.5 px-3.5 py-2 rounded-[8px] bg-[#131318] border border-[#C8C8C8]/28 text-[12px] text-[#F4F4F6] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <RotateCcw className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#C8C8C8]" aria-hidden="true" />
               <span>
                 Recovered interrupted run: {recoveryReport.interrupted_mission_ids.length}{' '}
                 mission(s), {recoveryReport.interrupted_task_ids.length} task(s) halted safely with{' '}
@@ -900,14 +889,14 @@ export function AppShell({
                                               primaryUnread === 'error'
                                                 ? 'bg-[#F87171]'
                                                 : primaryUnread === 'approval'
-                                                  ? 'bg-[#FBBF24]'
-                                                  : 'bg-[#34D399]',
+                                                  ? 'bg-[#C8C8C8]'
+                                                  : 'bg-[#BBBBBB]',
                                             )}
                                           />
                                         )}
                                         {primaryDirty > 0 && (
                                           <span
-                                            className="flex items-center gap-0.5 text-[#FCD34D]"
+                                            className="flex items-center gap-0.5 text-[#D7D7D7]"
                                             title={`${primaryDirty} changed file${primaryDirty === 1 ? '' : 's'}`}
                                           >
                                             <FileDiff className="w-3 h-3" aria-hidden="true" />
@@ -916,7 +905,7 @@ export function AppShell({
                                         )}
                                         {rootTerms > 0 && (
                                           <span
-                                            className="flex items-center gap-0.5 text-[#7DD3FC]"
+                                            className="flex items-center gap-0.5 text-[#C8C8C8]"
                                             title={`${rootTerms} open terminal${rootTerms === 1 ? '' : 's'}`}
                                           >
                                             <Terminal className="w-3 h-3" aria-hidden="true" />
@@ -1023,14 +1012,14 @@ export function AppShell({
                                                 wtUnread === 'error'
                                                   ? 'bg-[#F87171]'
                                                   : wtUnread === 'approval'
-                                                    ? 'bg-[#FBBF24]'
-                                                    : 'bg-[#34D399]',
+                                                    ? 'bg-[#C8C8C8]'
+                                                    : 'bg-[#BBBBBB]',
                                               )}
                                             />
                                           )}
                                           {wt.changed_files_count > 0 && (
                                             <span
-                                              className="flex items-center gap-0.5 text-[#FCD34D]"
+                                              className="flex items-center gap-0.5 text-[#D7D7D7]"
                                               title={`${wt.changed_files_count} changed file${wt.changed_files_count === 1 ? '' : 's'}`}
                                             >
                                               <FileDiff className="w-3 h-3" aria-hidden="true" />
@@ -1039,7 +1028,7 @@ export function AppShell({
                                           )}
                                           {wtTerms > 0 && (
                                             <span
-                                              className="flex items-center gap-0.5 text-[#7DD3FC]"
+                                              className="flex items-center gap-0.5 text-[#C8C8C8]"
                                               title={`${wtTerms} open terminal${wtTerms === 1 ? '' : 's'}`}
                                             >
                                               <Terminal className="w-3 h-3" aria-hidden="true" />
@@ -1162,6 +1151,16 @@ export function AppShell({
                       <Settings className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </Tip>
+                  <Tip label="Send feedback">
+                    <button
+                      type="button"
+                      aria-label="Send feedback"
+                      onClick={() => void sendFeedback()}
+                      className="w-8 h-8 rounded-[8px] border flex items-center justify-center cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45 bg-[#0F0F14] border-white/[0.08] text-[#9A9AA8] hover:text-white hover:bg-[#191920] hover:border-white/[0.16]"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </Tip>
                 </div>
               </>
             )}
@@ -1220,7 +1219,7 @@ export function AppShell({
           <div className="flex items-center gap-3 min-w-0 font-mono">
             <span className="flex items-center gap-1.5 text-[#A4A4B2]">
               <span
-                className="w-1.5 h-1.5 rounded-full bg-[#34D399]"
+                className="w-1.5 h-1.5 rounded-full bg-[#BBBBBB]"
                 aria-hidden="true"
               />
               <Database className="w-3 h-3 text-[#7F7F8E]" aria-hidden="true" />
@@ -1298,7 +1297,7 @@ export function AppShell({
               className={cn(
                 'h-5.5 px-2.5 rounded-full border inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                 pendingApprovals > 0
-                  ? 'bg-[#FBBF24]/[0.16] text-[#FCD34D] border-[#FBBF24]/40 font-semibold'
+                  ? 'bg-[#C8C8C8]/[0.16] text-[#D7D7D7] border-[#C8C8C8]/40 font-semibold'
                   : bottomPanelOpen && bottomTab === 'approvals'
                     ? 'bg-white/[0.14] border-white/[0.22] text-white'
                     : 'bg-[#0F0F14] border-white/[0.09] text-[#A4A4B2] hover:text-white hover:border-white/[0.18]',
@@ -1315,6 +1314,7 @@ export function AppShell({
 
         <CommandPalette />
         <ShortcutsDialog />
+        <BestOfDialog />
         <Toaster />
         <NewWorktreeModal
           open={newWorktreeModalWorkspaceId !== null}

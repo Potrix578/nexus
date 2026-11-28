@@ -326,7 +326,7 @@ export function AgentsView() {
                       )}
                     >
                       <Check
-                        className={cn('w-3.5 h-3.5 shrink-0', on ? 'text-[#34D399]' : 'opacity-0')}
+                        className={cn('w-3.5 h-3.5 shrink-0', on ? 'text-[#BBBBBB]' : 'opacity-0')}
                         aria-hidden="true"
                       />
                       <span className="truncate">{label}</span>

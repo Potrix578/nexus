@@ -236,7 +236,7 @@ export function SessionsView() {
                   </div>
                   <Button size="sm" variant="secondary" onClick={handleCopyMarkdown}>
                     {copiedReport ? (
-                      <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-[#BBBBBB]" aria-hidden="true" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
@@ -298,7 +298,7 @@ export function SessionsView() {
                                 isError
                                   ? 'bg-[#F87171]'
                                   : isTool
-                                    ? 'bg-[#38BDF8]'
+                                    ? 'bg-[#B1B1B1]'
                                     : 'bg-white/35',
                               )}
                             />

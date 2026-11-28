@@ -15,6 +15,8 @@ import {
   GitBranch,
   Globe,
   Keyboard,
+  Trophy,
+  MessageSquare,
   LayoutDashboard,
   LayoutGrid,
   Maximize2,
@@ -35,6 +37,9 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/design-system/cn';
+import { checkForUpdates } from '@/lib/updates';
+import { sendFeedback } from '@/lib/feedback';
+import { useBestOfDialog } from '@/features/best-of/bestOf';
 import { AgentProviderIcon, FileTypeIcon } from '@/design-system/icons';
 import { workbenchContextKey } from '@/features/workbench/layoutTree';
 import { nexusApi } from '@/services/ipc';
@@ -487,6 +492,27 @@ export function CommandPalette() {
         run: () => useShortcutsDialog.getState().setOpen(true),
       },
       {
+        id: 'act-best-of',
+        group: 'Actions',
+        label: 'Best of N: run one task on several agents…',
+        icon: icon(Trophy),
+        run: () => useBestOfDialog.getState().setOpen(true),
+      },
+      {
+        id: 'act-check-updates',
+        group: 'Actions',
+        label: 'Check for updates',
+        icon: icon(RefreshCw),
+        run: () => void checkForUpdates({ silent: false }),
+      },
+      {
+        id: 'act-feedback',
+        group: 'Actions',
+        label: 'Send feedback',
+        icon: icon(MessageSquare),
+        run: () => void sendFeedback(),
+      },
+      {
         id: 'act-add-ws',
         group: 'Actions',
         label: 'Add local repository…',
@@ -738,7 +764,7 @@ export function CommandPalette() {
                       <span className="truncate">{item.label}</span>
                       {item.current && (
                         <span
-                          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shrink-0"
+                          className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] shrink-0"
                           aria-label="Active"
                         />
                       )}

@@ -1,3 +1,26 @@
+# NEXUS Desktop ADE v0.3.0
+
+## New
+- **Best of N.** Write a task once, pick two or more agents, and NEXUS runs it on all of them in parallel, each in its own worktree. A comparison view shows each agent's files changed, time, tool calls and cost, with "Use this one" to merge the result you prefer.
+- **Mission budgets.** Set a dollar limit per mission in Orchestration. When the cost reported by its agents reaches the limit, the mission stops and you're told why.
+- **Tasks from GitHub issues.** Paste an issue link (or `owner/repo#123`) in New task or Best of N to fill in the title and prompt. Public repositories only for now.
+- **Automatic updates.** NEXUS checks for new versions at launch and installs them with one click ("Restart to update"). Updates are signed; unsigned packages are rejected. Also available as "Check for updates" in the command palette.
+- **macOS and Linux builds** alongside Windows, produced by CI for every release.
+- **Send feedback** from the sidebar or the command palette opens a pre-filled GitHub issue with your version and OS.
+
+## Improved
+- Black-and-white look shared with the website: Inter for text, greys for state, red only for errors. Terminal colours are unchanged.
+- Cleaner start screen: the duplicated "Workflows" cards are gone, and pending approvals show once instead of twice.
+- About 24% less code loaded at startup: views load the first time you open them.
+- Form labels are announced correctly by screen readers, including groups of options.
+
+## Fixed
+- **Security:** opening links on Windows no longer goes through `cmd.exe`. A URL containing `&` (for example a crafted git remote used for pull request links) could run commands.
+
+## Notes
+- Installers aren't code-signed yet. Windows: SmartScreen → More info → Run anyway. macOS: right-click NEXUS → Open the first time.
+- Automatic updates start with this version; v0.2.0 users need to download 0.3.0 once.
+
 # NEXUS Desktop ADE v0.2.0
 
 A local-first desktop **Agent Development Environment (ADE)** built with **Rust**, **Tauri 2**, **SQLite WAL**, and **React 19 + TypeScript**.

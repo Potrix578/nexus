@@ -249,7 +249,7 @@ export function CodeReviewView() {
                     <div className="flex items-center justify-between mt-0.5 text-[11px] font-mono tabular-nums">
                       <span className="uppercase text-[#7F7F8E]">{f.status}</span>
                       <span>
-                        <span className="text-[#6EE7B7]">+{f.insertions}</span>{' '}
+                        <span className="text-[#D1D1D1]">+{f.insertions}</span>{' '}
                         <span className="text-[#FCA5A5]">-{f.deletions}</span>
                       </span>
                     </div>

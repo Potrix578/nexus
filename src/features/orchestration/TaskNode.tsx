@@ -25,9 +25,9 @@ export type NexusTaskNode = Node<TaskNodeData, 'taskNode'>;
 const TOP_STRIP_BY_STATE: Record<Task['state'], string> = {
   pending: 'bg-white/[0.08]',
   ready: 'bg-white/[0.26]',
-  running: 'bg-[#38BDF8]/30 nx-running-bar',
-  waiting_approval: 'bg-[repeating-linear-gradient(90deg,#FBBF24_0_6px,transparent_6px_10px)]',
-  succeeded: 'bg-[#34D399]',
+  running: 'bg-[#B1B1B1]/30 nx-running-bar',
+  waiting_approval: 'bg-[repeating-linear-gradient(90deg,#FAFAFA_0_6px,transparent_6px_10px)]',
+  succeeded: 'bg-[#BBBBBB]',
   failed: 'bg-[#F87171]',
   cancelled: 'bg-white/[0.12]',
   blocked: 'bg-white/[0.16]',
@@ -36,9 +36,9 @@ const TOP_STRIP_BY_STATE: Record<Task['state'], string> = {
 const CARD_STYLE_BY_STATE: Record<Task['state'], string> = {
   pending: 'border-white/[0.1] hover:border-white/[0.22]',
   ready: 'border-white/[0.16] hover:border-white/[0.28]',
-  running: 'border-[#38BDF8]/70 shadow-[0_14px_36px_rgba(0,0,0,0.75)]',
-  waiting_approval: 'border-dashed border-[#FBBF24]/60 shadow-[0_12px_32px_rgba(0,0,0,0.7)]',
-  succeeded: 'border-[#34D399]/35 hover:border-[#34D399]/55',
+  running: 'border-[#B1B1B1]/70 shadow-[0_14px_36px_rgba(0,0,0,0.75)]',
+  waiting_approval: 'border-dashed border-[#C8C8C8]/60 shadow-[0_12px_32px_rgba(0,0,0,0.7)]',
+  succeeded: 'border-[#BBBBBB]/35 hover:border-[#BBBBBB]/55',
   failed: 'border-[#F87171]/60 hover:border-[#F87171]/85',
   cancelled: 'border-white/[0.07] opacity-65',
   blocked: 'border-white/[0.09] opacity-80',
@@ -111,7 +111,7 @@ function TaskNodeComponent({ data, selected }: NodeProps<NexusTaskNode>) {
         </div>
 
         {task.state === 'running' && liveStreamSnippet && (
-          <div className="mt-2 px-2.5 py-1.5 rounded-[7px] bg-[#0A0A0E] border border-[#38BDF8]/25 font-mono text-[10.5px] leading-snug text-[#BAE6FD] line-clamp-2 break-words">
+          <div className="mt-2 px-2.5 py-1.5 rounded-[7px] bg-[#0A0A0E] border border-[#B1B1B1]/25 font-mono text-[10.5px] leading-snug text-[#DFDFDF] line-clamp-2 break-words">
             {liveStreamSnippet}
           </div>
         )}

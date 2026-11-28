@@ -44,9 +44,9 @@ function ToastCard({ toast }: { toast: Toast }) {
     toast.tone === 'error'
       ? 'bg-[#F87171]'
       : toast.tone === 'success'
-        ? 'bg-[#34D399]'
+        ? 'bg-[#BBBBBB]'
         : toast.tone === 'attention'
-          ? 'bg-[#FBBF24]'
+          ? 'bg-[#C8C8C8]'
           : 'bg-[#8E8E9C]';
 
   return (
@@ -60,7 +60,7 @@ function ToastCard({ toast }: { toast: Toast }) {
         toast.tone === 'error'
           ? 'border-[#F87171]/35'
           : toast.tone === 'attention'
-            ? 'border-[#FBBF24]/30'
+            ? 'border-[#C8C8C8]/30'
             : 'border-white/[0.12]',
       )}
     >

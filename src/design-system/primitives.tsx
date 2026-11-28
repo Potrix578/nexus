@@ -104,10 +104,10 @@ export function Badge({
 }) {
   const tones = {
     neutral: 'bg-white/[0.055] text-[#B4B4C2] border-white/[0.11]',
-    cyan: 'bg-[#38BDF8]/[0.11] text-[#7DD3FC] border-[#38BDF8]/30',
+    cyan: 'bg-[#B1B1B1]/[0.11] text-[#C8C8C8] border-[#B1B1B1]/30',
     violet: 'bg-white/[0.09] text-[#E8E8EE] border-white/[0.18]',
-    emerald: 'bg-[#34D399]/[0.1] text-[#6EE7B7] border-[#34D399]/28',
-    amber: 'bg-[#FBBF24]/[0.1] text-[#FCD34D] border-[#FBBF24]/30',
+    emerald: 'bg-[#BBBBBB]/[0.1] text-[#D1D1D1] border-[#BBBBBB]/28',
+    amber: 'bg-[#C8C8C8]/[0.1] text-[#D7D7D7] border-[#C8C8C8]/30',
     rose: 'bg-[#F87171]/[0.11] text-[#FCA5A5] border-[#F87171]/32',
   };
   return (
@@ -132,10 +132,10 @@ const TASK_STATE_META: Record<
   running: {
     label: 'Running',
     tone: 'cyan',
-    dot: 'bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.85)] animate-pulse',
+    dot: 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)] animate-pulse',
   },
-  waiting_approval: { label: 'Approval', tone: 'amber', dot: 'bg-[#FBBF24]' },
-  succeeded: { label: 'Done', tone: 'emerald', dot: 'bg-[#34D399]' },
+  waiting_approval: { label: 'Approval', tone: 'amber', dot: 'bg-[#C8C8C8]' },
+  succeeded: { label: 'Done', tone: 'emerald', dot: 'bg-[#BBBBBB]' },
   failed: { label: 'Failed', tone: 'rose', dot: 'bg-[#F87171]' },
   cancelled: { label: 'Cancelled', tone: 'neutral', dot: 'bg-[#5E5E6B]' },
   blocked: { label: 'Blocked', tone: 'neutral', dot: 'border border-[#8E8E9E]' },
@@ -169,7 +169,7 @@ export function MissionStatusBadge({ status }: { status: MissionStatus }) {
     <Badge tone={m.tone}>
       {status === 'running' && (
         <span
-          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-pulse"
+          className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)] animate-pulse"
           aria-hidden="true"
         />
       )}
@@ -196,7 +196,7 @@ export function SessionStateBadge({ state }: { state: SessionRuntimeState }) {
     <Badge tone={map[state]}>
       {state === 'running' && (
         <span
-          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse"
+          className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] animate-pulse"
           aria-hidden="true"
         />
       )}
@@ -221,7 +221,7 @@ export function PriorityBadge({ priority }: { priority: TaskPriority }) {
   const map: Record<TaskPriority, { tone: 'neutral' | 'amber' | 'rose'; dot: string }> = {
     low: { tone: 'neutral', dot: 'bg-[#5E5E6B]' },
     normal: { tone: 'neutral', dot: 'bg-[#8E8E9E]' },
-    high: { tone: 'amber', dot: 'bg-[#FBBF24]' },
+    high: { tone: 'amber', dot: 'bg-[#C8C8C8]' },
     critical: { tone: 'rose', dot: 'bg-[#F87171]' },
   };
   return (
@@ -501,10 +501,23 @@ export function FieldLabel({
     const label = labelRef.current;
     if (!label || htmlFor) return;
     const next = label.parentElement?.nextElementSibling;
-    const control = next?.matches(LABELABLE) ? next : next?.querySelector(LABELABLE);
-    if (!control) return;
-    if (!control.id) control.id = `field-${autoId.replace(/:/g, '')}`;
-    label.htmlFor = control.id;
+    if (!next) return;
+    const controls = next.matches(LABELABLE) ? [next] : [...next.querySelectorAll(LABELABLE)];
+    if (controls.length === 0) return;
+    const baseId = autoId.replace(/:/g, '');
+    if (controls.length === 1) {
+      const control = controls[0]!;
+      if (!control.id) control.id = `field-${baseId}`;
+      label.htmlFor = control.id;
+      return;
+    }
+    // Several controls (a group of choices): name the group, never the first item, otherwise
+    // that item would be announced by the group's label instead of its own.
+    if (!label.id) label.id = `label-${baseId}`;
+    if (!next.getAttribute('role')) next.setAttribute('role', 'group');
+    if (!next.hasAttribute('aria-labelledby') && !next.hasAttribute('aria-label')) {
+      next.setAttribute('aria-labelledby', label.id);
+    }
   });
 
   return (
@@ -692,10 +705,10 @@ export type StatusDotKind = 'live' | 'ready' | 'done' | 'held' | 'error' | 'idle
 
 export function StatusDot({ kind, className }: { kind: StatusDotKind; className?: string }) {
   const styles: Record<StatusDotKind, string> = {
-    live: 'bg-[#38BDF8] shadow-[0_0_7px_rgba(56,189,248,0.85)] animate-pulse',
+    live: 'bg-white shadow-[0_0_7px_rgba(255,255,255,0.85)] animate-pulse',
     ready: 'bg-[#A4A4B2]',
-    done: 'bg-[#34D399]',
-    held: 'bg-[#FBBF24]',
+    done: 'bg-[#BBBBBB]',
+    held: 'bg-[#C8C8C8]',
     error: 'bg-[#F87171]',
     idle: 'bg-[#5A5A68]',
   };

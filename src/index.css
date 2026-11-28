@@ -18,9 +18,10 @@
   --nx-raw-700: #22222b;
 
   /* Layer 1: Restrained Semantic Status Primitives (State only, never decoration) */
-  --nx-status-live: #38bdf8;
-  --nx-status-ok: #34d399;
-  --nx-status-warn: #fbbf24;
+  /* Monochrome like the website: brightness, not hue, carries state. Red is the only colour. */
+  --nx-status-live: #ffffff;
+  --nx-status-ok: #d4d4d8;
+  --nx-status-warn: #e4e4e7;
   --nx-status-danger: #f87171;
 
   /* Layer 2: Semantic Surface & Border Aliases */
@@ -177,7 +178,6 @@ body,
   background-color: var(--nx-bg-shell);
   color: var(--nx-text-primary);
   font-family:
-    'Geist Variable',
     'Inter Variable',
     -apple-system,
     BlinkMacSystemFont,
@@ -421,7 +421,7 @@ body,
   position: absolute;
   inset: 0;
   width: 42%;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.95), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
   animation: nx-scan 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 

@@ -40,3 +40,7 @@ Thumbs.db
 
 # Local presentation media
 NEXUS_Presentation.mp4
+
+# Playwright
+test-results/
+playwright-report/

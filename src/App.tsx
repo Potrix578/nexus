@@ -1,22 +1,50 @@
 import { Suspense, lazy, useEffect } from 'react';
 
 import { AppShell } from '@/components/layout/AppShell';
-import { AgentsView } from '@/features/agents/AgentsView';
-import { CommandCenterView } from '@/features/command-center/CommandCenterView';
-import { GitWorktreesView } from '@/features/git/GitWorktreesView';
-import { OrchestrationStudio } from '@/features/orchestration/OrchestrationStudio';
-import { TaskInspector } from '@/features/orchestration/TaskInspector';
-import { UsageView } from '@/features/platform/PlatformViews';
-import { SessionsView } from '@/features/sessions/SessionsView';
-import { SettingsView } from '@/features/settings/SettingsView';
-import { TerminalsView } from '@/features/terminals/TerminalsView';
 import { RightContextRail } from '@/features/workbench/RightContextRail';
 import { WorkbenchView } from '@/features/workbench/WorkbenchView';
-import { WorkspacesView } from '@/features/workspaces/WorkspacesView';
 import { Skeleton } from '@/design-system/primitives';
 import { useNexusStore } from '@/stores/useNexusStore';
+import { checkForUpdates } from '@/lib/updates';
+import { useMissionBudgetGuard } from '@/features/budget/missionBudget';
 
 // Monaco (~4 MB) is only needed by these two views, so it loads on first visit.
+// Only the workspace (the start screen) ships in the startup bundle; every other view, including
+// React Flow for the DAG, loads the first time it's opened.
+const AgentsView = lazy(() =>
+  import('@/features/agents/AgentsView').then((m) => ({ default: m.AgentsView })),
+);
+const CommandCenterView = lazy(() =>
+  import('@/features/command-center/CommandCenterView').then((m) => ({
+    default: m.CommandCenterView,
+  })),
+);
+const GitWorktreesView = lazy(() =>
+  import('@/features/git/GitWorktreesView').then((m) => ({ default: m.GitWorktreesView })),
+);
+const OrchestrationStudio = lazy(() =>
+  import('@/features/orchestration/OrchestrationStudio').then((m) => ({
+    default: m.OrchestrationStudio,
+  })),
+);
+const TaskInspector = lazy(() =>
+  import('@/features/orchestration/TaskInspector').then((m) => ({ default: m.TaskInspector })),
+);
+const UsageView = lazy(() =>
+  import('@/features/platform/PlatformViews').then((m) => ({ default: m.UsageView })),
+);
+const SessionsView = lazy(() =>
+  import('@/features/sessions/SessionsView').then((m) => ({ default: m.SessionsView })),
+);
+const SettingsView = lazy(() =>
+  import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })),
+);
+const TerminalsView = lazy(() =>
+  import('@/features/terminals/TerminalsView').then((m) => ({ default: m.TerminalsView })),
+);
+const WorkspacesView = lazy(() =>
+  import('@/features/workspaces/WorkspacesView').then((m) => ({ default: m.WorkspacesView })),
+);
 const CodeReviewView = lazy(() =>
   import('@/features/code-review/CodeReviewView').then((m) => ({ default: m.CodeReviewView })),
 );
@@ -73,6 +101,15 @@ export function App() {
     };
   }, [bootstrap]);
 
+  // Stops running missions that hit the spending limit set in Orchestration.
+  useMissionBudgetGuard();
+
+  // Quietly look for a newer release a few seconds after launch (no-op in the browser preview).
+  useEffect(() => {
+    const timer = window.setTimeout(() => void checkForUpdates({ silent: true }), 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const renderCenter = () => {
     switch (activeNav) {
       case 'workbench':
@@ -92,17 +129,9 @@ export function App() {
       case 'git_worktrees':
         return <GitWorktreesView />;
       case 'code_review':
-        return (
-          <Suspense fallback={<ViewLoading />}>
-            <CodeReviewView />
-          </Suspense>
-        );
+        return <CodeReviewView />;
       case 'editor':
-        return (
-          <Suspense fallback={<ViewLoading />}>
-            <EditorView />
-          </Suspense>
-        );
+        return <EditorView />;
       case 'usage':
         return <UsageView />;
       case 'settings':
@@ -120,5 +149,11 @@ export function App() {
     return undefined;
   };
 
-  return <AppShell center={renderCenter()} inspector={renderInspector()} />;
+  const inspector = renderInspector();
+  return (
+    <AppShell
+      center={<Suspense fallback={<ViewLoading />}>{renderCenter()}</Suspense>}
+      inspector={inspector && <Suspense fallback={null}>{inspector}</Suspense>}
+    />
+  );
 }

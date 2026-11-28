@@ -216,7 +216,7 @@ export function PromptLibraryPanel({
 
       {notice && (
         <div className="px-2.5 py-1.5 rounded-[7px] bg-white/[0.08] border border-white/[0.14] text-[11px] text-white flex items-center gap-1.5">
-          <Check className="w-3 h-3 text-[#34D399] shrink-0" aria-hidden="true" />
+          <Check className="w-3 h-3 text-[#BBBBBB] shrink-0" aria-hidden="true" />
           <span className="truncate">{notice}</span>
         </div>
       )}
@@ -252,7 +252,7 @@ export function PromptLibraryPanel({
                       className="w-6 h-6 rounded-[5px] flex items-center justify-center text-[#8E8E9C] hover:text-white hover:bg-white/[0.09] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
                     >
                       {copiedId === tpl.id ? (
-                        <Check className="w-3 h-3 text-[#34D399]" aria-hidden="true" />
+                        <Check className="w-3 h-3 text-[#BBBBBB]" aria-hidden="true" />
                       ) : (
                         <Copy className="w-3 h-3" aria-hidden="true" />
                       )}

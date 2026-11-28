@@ -17,7 +17,6 @@ import {
   Plus,
   Rows2,
   Terminal,
-  Workflow,
   X,
 } from 'lucide-react';
 
@@ -211,7 +210,7 @@ function PaneSurface({
       className={cn(
         'h-full w-full flex flex-col min-w-0 min-h-0 bg-[#0E0E12] relative',
         !isOnlyPane && focused && 'ring-1 ring-inset ring-white/[0.18]',
-        dragOverPane && 'ring-2 ring-inset ring-[#38BDF8]/80',
+        dragOverPane && 'ring-2 ring-inset ring-[#B1B1B1]/80',
       )}
     >
       {!isOnlyPane && (
@@ -283,7 +282,7 @@ function PaneSurface({
                     )}
                     {tab.kind === 'file' && tab.dirty && (
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0"
+                        className="w-1.5 h-1.5 rounded-full bg-[#C8C8C8] shrink-0"
                         title="Unsaved changes"
                         aria-label="Unsaved changes"
                       />
@@ -451,7 +450,7 @@ function PaneSurface({
                         className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                       >
                         <span className="flex items-center gap-2 truncate">
-                          <Play className="w-3 h-3 text-[#34D399] shrink-0" aria-hidden="true" />
+                          <Play className="w-3 h-3 text-[#BBBBBB] shrink-0" aria-hidden="true" />
                           <span className="font-mono text-[11.5px] truncate">{sc.name}</span>
                         </span>
                         <span className="font-mono text-[11px] text-[#7F7F8E] shrink-0">
@@ -541,7 +540,7 @@ function PaneSurface({
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
                   <span className="flex items-center gap-2">
-                    <Globe className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <Globe className="w-3.5 h-3.5 text-[#B1B1B1]" aria-hidden="true" />
                     Agent + Live Preview
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7F7F8E]">1×2</span>
@@ -551,7 +550,7 @@ function PaneSurface({
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
                   <span className="flex items-center gap-2">
-                    <Code2 className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
+                    <Code2 className="w-3.5 h-3.5 text-[#BBBBBB]" aria-hidden="true" />
                     Editor + Terminal
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7F7F8E]">1×2</span>
@@ -561,7 +560,7 @@ function PaneSurface({
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] text-[12px] text-[#E4E4EC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white"
                 >
                   <span className="flex items-center gap-2">
-                    <LayoutGrid className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+                    <LayoutGrid className="w-3.5 h-3.5 text-[#C8C8C8]" aria-hidden="true" />
                     2×2 Terminal Grid
                   </span>
                   <span className="font-mono text-[10.5px] text-[#7F7F8E]">4 panes</span>
@@ -570,7 +569,7 @@ function PaneSurface({
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
           {dragOverPane && (
-            <span className="ml-1 px-1.5 py-0.5 rounded-[5px] bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10.5px] font-medium text-[#7DD3FC]">
+            <span className="ml-1 px-1.5 py-0.5 rounded-[5px] bg-[#B1B1B1]/15 border border-[#B1B1B1]/40 text-[10.5px] font-medium text-[#C8C8C8]">
               Drop tab
             </span>
           )}
@@ -623,7 +622,7 @@ function PaneSurface({
                       onClick={() =>
                         void openDiffInWorkbench(workspaceId, worktreeId, undefined, pane.id)
                       }
-                      className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#FBBF24]/[0.1] hover:bg-[#FBBF24]/[0.18] border border-[#FBBF24]/30 text-[11px] font-mono text-[#FCD34D] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/50"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#C8C8C8]/[0.1] hover:bg-[#C8C8C8]/[0.18] border border-[#C8C8C8]/30 text-[11px] font-mono text-[#D7D7D7] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8C8C8]/50"
                     >
                       <FileDiff className="w-3 h-3" aria-hidden="true" />
                       {changedFilesCount} modified
@@ -751,7 +750,7 @@ function PaneSurface({
                           }
                           className="h-7 px-2.5 rounded-full bg-[#14141A] border border-white/[0.1] hover:border-white/[0.24] hover:bg-[#1D1D25] text-[11.5px] font-mono text-[#D4D4DC] hover:text-white inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
                         >
-                          <Play className="w-2.5 h-2.5 text-[#34D399] fill-current shrink-0" aria-hidden="true" />
+                          <Play className="w-2.5 h-2.5 text-[#BBBBBB] fill-current shrink-0" aria-hidden="true" />
                           <span>{sc.name}</span>
                         </button>
                       </Tip>
@@ -774,7 +773,7 @@ function PaneSurface({
                     <FileDiff
                       className={cn(
                         'w-3.5 h-3.5',
-                        changedFilesCount > 0 ? 'text-[#FBBF24]' : 'text-[#7F7F8E]',
+                        changedFilesCount > 0 ? 'text-[#C8C8C8]' : 'text-[#7F7F8E]',
                       )}
                       aria-hidden="true"
                     />
@@ -812,7 +811,7 @@ function PaneSurface({
                     <Bot
                       className={cn(
                         'w-3.5 h-3.5',
-                        installedAgents.length > 0 ? 'text-[#34D399]' : 'text-[#7F7F8E]',
+                        installedAgents.length > 0 ? 'text-[#BBBBBB]' : 'text-[#7F7F8E]',
                       )}
                       aria-hidden="true"
                     />
@@ -845,7 +844,7 @@ function PaneSurface({
                     <Globe
                       className={cn(
                         'w-3.5 h-3.5',
-                        listeningPorts.length > 0 ? 'text-[#38BDF8]' : 'text-[#7F7F8E]',
+                        listeningPorts.length > 0 ? 'text-[#B1B1B1]' : 'text-[#7F7F8E]',
                       )}
                       aria-hidden="true"
                     />
@@ -858,107 +857,6 @@ function PaneSurface({
                   </div>
                 </button>
               </div>
-
-              {/* Compact Precision Command Rows (Replaces generic 4-card icon bento) */}
-              <section aria-label="Workflows" className="space-y-2">
-                <h2 className="text-[12px] font-medium text-[#8E8E9C] px-0.5">Workflows</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void openDiffInWorkbench(workspaceId, worktreeId, undefined, pane.id)
-                    }
-                    className="group nx-surface-interactive rounded-[12px] px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-[8px] bg-[#191920] border border-white/[0.1] flex items-center justify-center text-[#E4E4EC] group-hover:bg-[#F4F4F6] group-hover:text-[#060608] transition-colors shrink-0">
-                        <FileDiff className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[#F4F4F6]">
-                          Review Changes
-                        </div>
-                        <p className="text-[11.5px] text-[#8E8E9C] truncate">
-                          Inspect diffs side by side and send inline feedback to agents.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0A0D] border border-white/[0.1] text-[#A4A4B2] shrink-0 tabular-nums">
-                      {changedFilesCount > 0 ? `${changedFilesCount} files` : 'Diff'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openNewWorktreeModal(workspaceId)}
-                    className="group nx-surface-interactive rounded-[12px] px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-[8px] bg-[#191920] border border-white/[0.1] flex items-center justify-center text-[#E4E4EC] group-hover:bg-[#F4F4F6] group-hover:text-[#060608] transition-colors shrink-0">
-                        <GitBranch className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[#F4F4F6]">New Worktree</div>
-                        <p className="text-[11.5px] text-[#8E8E9C] truncate">
-                          Isolated Git branch with automatic .env copy & setup.
-                        </p>
-                      </div>
-                    </div>
-                    <kbd className="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0A0D] border border-white/[0.1] text-[#A4A4B2] shrink-0">
-                      Ctrl+Shift+N
-                    </kbd>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openPreviewInWorkbench({
-                        workspaceId,
-                        worktreeId,
-                        url: defaultPreviewUrl,
-                        paneId: pane.id,
-                      })
-                    }
-                    className="group nx-surface-interactive rounded-[12px] px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-[8px] bg-[#191920] border border-white/[0.1] flex items-center justify-center text-[#E4E4EC] group-hover:bg-[#F4F4F6] group-hover:text-[#060608] transition-colors shrink-0">
-                        <Globe className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[#F4F4F6]">Live Preview</div>
-                        <p className="text-[11.5px] text-[#8E8E9C] truncate">
-                          Inspect localhost apps in Desktop, Tablet & Mobile frames.
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0A0D] border border-white/[0.1] text-[#A4A4B2] truncate max-w-[100px] shrink-0">
-                      {defaultPreviewUrl.replace(/^https?:\/\//, '')}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setActiveNav('orchestration')}
-                    className="group nx-surface-interactive rounded-[12px] px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-[8px] bg-[#191920] border border-white/[0.1] flex items-center justify-center text-[#E4E4EC] group-hover:bg-[#F4F4F6] group-hover:text-[#060608] transition-colors shrink-0">
-                        <Workflow className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[#F4F4F6]">DAG Studio</div>
-                        <p className="text-[11.5px] text-[#8E8E9C] truncate">
-                          Compose parallel multi-agent pipelines with 1-click templates.
-                        </p>
-                      </div>
-                    </div>
-                    <kbd className="font-mono text-[11px] px-2 py-0.5 rounded-[6px] bg-[#0A0A0D] border border-white/[0.1] text-[#A4A4B2] shrink-0">
-                      Ctrl+2
-                    </kbd>
-                  </button>
-                </div>
-              </section>
 
               <LauncherActivity workspaceId={workspaceId} paneId={pane.id} />
 

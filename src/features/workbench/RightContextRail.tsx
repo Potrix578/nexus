@@ -680,14 +680,14 @@ export function RightContextRail() {
               <span
                 className={cn(
                   'font-mono text-[11.5px] truncate flex-1',
-                  gitEntry && (gitEntry.untracked ? 'text-[#6EE7B7]' : 'text-[#FCD34D]'),
+                  gitEntry && (gitEntry.untracked ? 'text-[#D1D1D1]' : 'text-[#D7D7D7]'),
                 )}
               >
                 {entry.name}
               </span>
               {folderDirty && (
                 <span
-                  className="w-1.5 h-1.5 rounded-full bg-[#FBBF24] shrink-0 group-hover:hidden"
+                  className="w-1.5 h-1.5 rounded-full bg-[#C8C8C8] shrink-0 group-hover:hidden"
                   title="Contains modified files"
                   aria-hidden="true"
                 />
@@ -697,10 +697,10 @@ export function RightContextRail() {
                   className={cn(
                     'font-mono text-[11px] font-semibold shrink-0 group-hover:hidden',
                     gitEntry?.untracked
-                      ? 'text-[#34D399]'
+                      ? 'text-[#BBBBBB]'
                       : statusChar === 'D'
                         ? 'text-[#F87171]'
-                        : 'text-[#FBBF24]',
+                        : 'text-[#C8C8C8]',
                   )}
                 >
                   {statusChar}
@@ -846,8 +846,8 @@ export function RightContextRail() {
                       className={cn(
                         'font-mono text-[11px] px-1 rounded-full tabular-nums',
                         id === 'changes'
-                          ? 'bg-[#FBBF24]/20 text-[#FCD34D]'
-                          : 'bg-[#38BDF8]/20 text-[#7DD3FC]',
+                          ? 'bg-[#C8C8C8]/20 text-[#D7D7D7]'
+                          : 'bg-[#B1B1B1]/20 text-[#C8C8C8]',
                       )}
                     >
                       {count}
@@ -926,7 +926,7 @@ export function RightContextRail() {
                   className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[6px] font-mono text-[11.5px] text-[#D4D4DC] outline-none cursor-pointer data-[highlighted]:bg-white/[0.09] data-[highlighted]:text-white data-[disabled]:opacity-75"
                 >
                   <span className="truncate">{b.name}</span>
-                  {b.is_current && <Check className="w-3 h-3 text-[#34D399] shrink-0" aria-hidden="true" />}
+                  {b.is_current && <Check className="w-3 h-3 text-[#BBBBBB] shrink-0" aria-hidden="true" />}
                 </DropdownMenu.Item>
               ))}
               <DropdownMenu.Separator className="h-px bg-white/[0.08] my-1" />
@@ -946,7 +946,7 @@ export function RightContextRail() {
         <div className="flex items-center gap-1.5 shrink-0">
           {gitStatus && gitStatus.ahead > 0 && (
             <Tip label={`${gitStatus.ahead} commit(s) ahead of upstream`}>
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full bg-[#34D399]/[0.12] border border-[#34D399]/30 font-mono text-[11px] text-[#6EE7B7] tabular-nums">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full bg-[#BBBBBB]/[0.12] border border-[#BBBBBB]/30 font-mono text-[11px] text-[#D1D1D1] tabular-nums">
                 <ArrowUp className="w-2.5 h-2.5" aria-hidden="true" />
                 {gitStatus.ahead}
               </span>
@@ -954,7 +954,7 @@ export function RightContextRail() {
           )}
           {gitStatus && gitStatus.behind > 0 && (
             <Tip label={`${gitStatus.behind} commit(s) behind upstream`}>
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full bg-[#FBBF24]/[0.12] border border-[#FBBF24]/30 font-mono text-[11px] text-[#FCD34D] tabular-nums">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full bg-[#C8C8C8]/[0.12] border border-[#C8C8C8]/30 font-mono text-[11px] text-[#D7D7D7] tabular-nums">
                 <ArrowDown className="w-2.5 h-2.5" aria-hidden="true" />
                 {gitStatus.behind}
               </span>

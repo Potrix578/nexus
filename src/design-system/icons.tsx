@@ -17,7 +17,7 @@ export function NexusGlyph({ className }: { className?: string }) {
         fill="currentColor"
       />
       {/* Cyan focal nexus node */}
-      <rect x="16" y="4" width="4" height="4" rx="1.2" fill="#38BDF8" />
+      <rect x="16" y="4" width="4" height="4" rx="1.2" fill="#B1B1B1" />
     </svg>
   );
 }
@@ -41,7 +41,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#E8956B]')}
+          className={cn(className, !monochrome && 'text-[#A9A9A9]')}
           aria-hidden="true"
         >
           <path
@@ -60,7 +60,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#7DD3FC]')}
+          className={cn(className, !monochrome && 'text-[#C8C8C8]')}
           aria-hidden="true"
         >
           <path
@@ -79,7 +79,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#6EE7B7]')}
+          className={cn(className, !monochrome && 'text-[#D1D1D1]')}
           aria-hidden="true"
         >
           <path
@@ -104,7 +104,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#C4B5FD]')}
+          className={cn(className, !monochrome && 'text-[#BFBFBF]')}
           aria-hidden="true"
         >
           <rect
@@ -127,7 +127,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#60A5FA]')}
+          className={cn(className, !monochrome && 'text-[#A2A2A2]')}
           aria-hidden="true"
         >
           <path
@@ -181,18 +181,18 @@ export function FolderTypeIcon({
 }) {
   const lower = name.toLowerCase();
   let color = 'text-[#9498A8]';
-  if (lower === 'src' || lower === 'app' || lower === 'pages') color = 'text-[#60A5FA]';
-  else if (lower === 'crates' || lower === 'src-tauri' || lower === 'rust') color = 'text-[#FB923C]';
+  if (lower === 'src' || lower === 'app' || lower === 'pages') color = 'text-[#A2A2A2]';
+  else if (lower === 'crates' || lower === 'src-tauri' || lower === 'rust') color = 'text-[#ACACAC]';
   else if (lower === 'components' || lower === 'design-system' || lower === 'ui')
-    color = 'text-[#A78BFA]';
-  else if (lower === 'features' || lower === 'modules' || lower === 'lib') color = 'text-[#38BDF8]';
-  else if (lower === 'stores' || lower === 'state' || lower === 'services') color = 'text-[#2DD4BF]';
-  else if (lower.includes('test') || lower === '__tests__') color = 'text-[#34D399]';
+    color = 'text-[#9D9D9D]';
+  else if (lower === 'features' || lower === 'modules' || lower === 'lib') color = 'text-[#B1B1B1]';
+  else if (lower === 'stores' || lower === 'state' || lower === 'services') color = 'text-[#BEBEBE]';
+  else if (lower.includes('test') || lower === '__tests__') color = 'text-[#BBBBBB]';
   else if (lower === 'migrations' || lower === 'db' || lower === 'persistence')
-    color = 'text-[#C084FC]';
+    color = 'text-[#9F9F9F]';
   else if (lower === 'public' || lower === 'assets' || lower === 'icons' || lower === 'images')
-    color = 'text-[#F472B6]';
-  else if (lower === 'docs' || lower === 'scripts') color = 'text-[#FBBF24]';
+    color = 'text-[#9F9F9F]';
+  else if (lower === 'docs' || lower === 'scripts') color = 'text-[#C8C8C8]';
 
   if (open) {
     return (
@@ -248,50 +248,50 @@ function resolveFileIconSpec(filePath: string): BadgeSpec | GlyphSpec {
   const ext = name.includes('.') ? (name.split('.').pop() ?? '') : '';
 
   // Special exact filenames
-  if (name === 'package.json') return { kind: 'json', color: '#34D399' };
-  if (name === 'cargo.toml') return { kind: 'rust', color: '#FB923C' };
+  if (name === 'package.json') return { kind: 'json', color: '#BBBBBB' };
+  if (name === 'cargo.toml') return { kind: 'rust', color: '#ACACAC' };
   if (name === 'cargo.lock' || name === 'package-lock.json' || name === 'pnpm-lock.yaml' || name === 'yarn.lock') {
     return { kind: 'lock', color: '#94A3B8' };
   }
   if (name === 'dockerfile' || name.startsWith('docker-compose')) {
-    return { kind: 'docker', color: '#38BDF8' };
+    return { kind: 'docker', color: '#B1B1B1' };
   }
   if (name.startsWith('.env') || name === '.nexus.json') {
-    return { kind: 'env', color: '#34D399' };
+    return { kind: 'env', color: '#BBBBBB' };
   }
   if (name.startsWith('.git')) {
-    return { kind: 'git', color: '#F97316' };
+    return { kind: 'git', color: '#9A9A9A' };
   }
   if (name.startsWith('tsconfig') && ext === 'json') {
-    return { kind: 'badge', text: 'TS', color: '#60A5FA', bg: 'rgba(96,165,250,0.16)' };
+    return { kind: 'badge', text: 'TS', color: '#A2A2A2', bg: 'rgba(255,255,255,0.1)' };
   }
   if (name.includes('.config.') || name.startsWith('eslint') || name.startsWith('vite.')) {
-    return { kind: 'config', color: '#C084FC' };
+    return { kind: 'config', color: '#9F9F9F' };
   }
 
   switch (ext) {
     case 'tsx':
-      return { kind: 'react', color: '#38BDF8' };
+      return { kind: 'react', color: '#B1B1B1' };
     case 'jsx':
-      return { kind: 'react', color: '#FBBF24' };
+      return { kind: 'react', color: '#C8C8C8' };
     case 'ts':
     case 'mts':
     case 'cts':
-      return { kind: 'badge', text: 'TS', color: '#60A5FA', bg: 'rgba(96,165,250,0.16)' };
+      return { kind: 'badge', text: 'TS', color: '#A2A2A2', bg: 'rgba(255,255,255,0.1)' };
     case 'js':
     case 'mjs':
     case 'cjs':
-      return { kind: 'badge', text: 'JS', color: '#FACC15', bg: 'rgba(250,204,21,0.15)' };
+      return { kind: 'badge', text: 'JS', color: '#D1D1D1', bg: 'rgba(255,255,255,0.1)' };
     case 'rs':
-      return { kind: 'rust', color: '#FB923C' };
+      return { kind: 'rust', color: '#ACACAC' };
     case 'json':
     case 'jsonc':
-      return { kind: 'json', color: '#FBBF24' };
+      return { kind: 'json', color: '#C8C8C8' };
     case 'css':
     case 'scss':
     case 'sass':
     case 'less':
-      return { kind: 'css', color: '#38BDF8' };
+      return { kind: 'css', color: '#B1B1B1' };
     case 'html':
     case 'htm':
     case 'xml':
@@ -302,29 +302,29 @@ function resolveFileIconSpec(filePath: string): BadgeSpec | GlyphSpec {
     case 'sql':
     case 'db':
     case 'sqlite':
-      return { kind: 'sql', color: '#A78BFA' };
+      return { kind: 'sql', color: '#9D9D9D' };
     case 'toml':
     case 'yml':
     case 'yaml':
     case 'ini':
     case 'conf':
-      return { kind: 'config', color: '#C084FC' };
+      return { kind: 'config', color: '#9F9F9F' };
     case 'sh':
     case 'bash':
     case 'zsh':
     case 'ps1':
     case 'bat':
     case 'cmd':
-      return { kind: 'shell', color: '#4ADE80' };
+      return { kind: 'shell', color: '#C4C4C4' };
     case 'py':
-      return { kind: 'badge', text: 'PY', color: '#FBBF24', bg: 'rgba(251,191,36,0.15)' };
+      return { kind: 'badge', text: 'PY', color: '#C8C8C8', bg: 'rgba(255,255,255,0.1)' };
     case 'go':
-      return { kind: 'badge', text: 'GO', color: '#22D3EE', bg: 'rgba(34,211,238,0.15)' };
+      return { kind: 'badge', text: 'GO', color: '#C1C1C1', bg: 'rgba(255,255,255,0.1)' };
     case 'c':
     case 'h':
     case 'cpp':
     case 'hpp':
-      return { kind: 'badge', text: 'C+', color: '#60A5FA', bg: 'rgba(96,165,250,0.16)' };
+      return { kind: 'badge', text: 'C+', color: '#A2A2A2', bg: 'rgba(255,255,255,0.1)' };
     case 'png':
     case 'jpg':
     case 'jpeg':
@@ -332,7 +332,7 @@ function resolveFileIconSpec(filePath: string): BadgeSpec | GlyphSpec {
     case 'gif':
     case 'svg':
     case 'ico':
-      return { kind: 'image', color: '#F472B6' };
+      return { kind: 'image', color: '#9F9F9F' };
     default:
       return { kind: 'file', color: '#8E8E9C' };
   }

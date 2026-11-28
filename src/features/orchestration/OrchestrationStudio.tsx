@@ -30,6 +30,7 @@ import {
   Sparkles,
   Square,
   Trash2,
+  Trophy,
   Workflow,
 } from 'lucide-react';
 
@@ -51,6 +52,10 @@ import { formatRelativeTime } from '@/design-system/format';
 import { useNexusStore } from '@/stores/useNexusStore';
 import { TaskNode, type NexusTaskNode, type TaskNodeData } from '@/features/orchestration/TaskNode';
 import { DAG_TEMPLATES } from '@/features/orchestration/dagTemplates';
+import { BestOfCompare } from '@/features/best-of/BestOfCompare';
+import { BudgetControl } from '@/features/budget/BudgetControl';
+import { IssueImport } from '@/features/github/IssueImport';
+import { isBestOfMission, useBestOfDialog } from '@/features/best-of/bestOf';
 import {
   computeDagLayout,
   hasOverlappingNodes,
@@ -102,6 +107,9 @@ export function OrchestrationStudio() {
 
   const [newMissionOpen, setNewMissionOpen] = useState(false);
   const [newTaskOpen, setNewTaskOpen] = useState(false);
+  const [showGraph, setShowGraph] = useState(false);
+  const missionIdForView = missionDetail?.mission.id;
+  useEffect(() => setShowGraph(false), [missionIdForView]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deletingMission, setDeletingMission] = useState(false);
@@ -210,9 +218,9 @@ export function OrchestrationStudio() {
       const failed = upState === 'failed' || upState === 'cancelled';
       const activeFlow = satisfied && downState === 'running';
       const stroke = activeFlow
-        ? '#38BDF8'
+        ? '#B1B1B1'
         : satisfied
-          ? '#34D399'
+          ? '#BBBBBB'
           : failed
             ? '#F87171'
             : '#3D3D4A';
@@ -425,7 +433,7 @@ export function OrchestrationStudio() {
               <div className="flex items-center justify-between text-[11px] text-[#8E8E9C]">
                 <span>Git CLI</span>
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 ${gitInfo?.installed ? 'text-[#34D399]' : 'text-[#7F7F8E]'}`}
+                  className={`w-3.5 h-3.5 ${gitInfo?.installed ? 'text-[#BBBBBB]' : 'text-[#7F7F8E]'}`}
                   aria-hidden="true"
                 />
               </div>
@@ -504,6 +512,7 @@ export function OrchestrationStudio() {
   }
 
   const mission = missionDetail?.mission ?? null;
+  const bestOf = isBestOfMission(mission?.name);
   const tasks = missionDetail?.tasks ?? [];
   const totalTasks = tasks.length;
   const succeededCount = tasks.filter((t) => t.state === 'succeeded').length;
@@ -638,6 +647,21 @@ export function OrchestrationStudio() {
                 </Button>
               </Tip>
 
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => useBestOfDialog.getState().setOpen(true)}
+                title="Run one task on several agents and keep the best result"
+              >
+                <Trophy className="w-3 h-3" />
+                <span className="hidden sm:inline">Best of N</span>
+              </Button>
+              {bestOf && (
+                <Button size="xs" variant="secondary" onClick={() => setShowGraph((v) => !v)}>
+                  {showGraph ? 'Compare' : 'Graph'}
+                </Button>
+              )}
+
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <Button
@@ -691,18 +715,22 @@ export function OrchestrationStudio() {
                 />
               </div>
 
+              <div className="hidden lg:flex items-center pl-2 border-l border-white/[0.08]">
+                <BudgetControl missionId={mission.id} />
+              </div>
+
               <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-white/[0.08]">
                 <div className="w-20 h-1.5 bg-white/[0.08] rounded-full overflow-hidden flex">
                   <div
-                    className="h-full bg-[#34D399] transition-[width] duration-300"
+                    className="h-full bg-[#BBBBBB] transition-[width] duration-300"
                     style={{ width: pct(succeededCount) }}
                   />
                   <div
-                    className="h-full bg-[#38BDF8] transition-[width] duration-300"
+                    className="h-full bg-[#B1B1B1] transition-[width] duration-300"
                     style={{ width: pct(runningCount) }}
                   />
                   <div
-                    className="h-full bg-[#FBBF24] transition-[width] duration-300"
+                    className="h-full bg-[#C8C8C8] transition-[width] duration-300"
                     style={{ width: pct(waitingCount) }}
                   />
                   <div
@@ -806,6 +834,10 @@ export function OrchestrationStudio() {
             </div>
           </div>
 
+          {bestOf && !showGraph ? (
+            <BestOfCompare onShowGraph={() => setShowGraph(true)} />
+          ) : (
+            <>
           {/* React Flow Canvas */}
           <ReactFlow
             key={`${missionDetail?.mission.id ?? 'none'}:${layoutNonce}`}
@@ -842,6 +874,8 @@ export function OrchestrationStudio() {
               maskColor="rgba(6, 6, 6, 0.8)"
             />
           </ReactFlow>
+            </>
+          )}
 
           {/* Floating Bottom-Center Studio Action Pill */}
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-auto nx-glass-bar rounded-full px-2 py-1.5 flex items-center gap-1.5">
@@ -969,6 +1003,12 @@ export function OrchestrationStudio() {
         description="Configure an autonomous coding agent task for this mission DAG."
       >
         <div className="space-y-4">
+          <IssueImport
+            onImport={(issue) => {
+              setTTitle(issue.title);
+              setTPrompt(issue.prompt);
+            }}
+          />
           <div>
             <FieldLabel>Title</FieldLabel>
             <Input
