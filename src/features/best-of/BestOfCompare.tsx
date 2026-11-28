@@ -1,6 +1,7 @@
 import { FileDiff, GitMerge, Workflow } from 'lucide-react';
 
 import { Button, TaskStateBadge } from '@/design-system/primitives';
+import { AgentProviderIcon } from '@/design-system/icons';
 import { formatDurationMs } from '@/design-system/format';
 import { useNexusStore } from '@/stores/useNexusStore';
 import { toast } from '@/stores/toastStore';
@@ -16,7 +17,7 @@ export function BestOfCompare({ onShowGraph }: { onShowGraph: () => void }) {
 
   const { mission, tasks } = missionDetail;
   const done = tasks.filter((t) => t.state === 'succeeded').length;
-  const profileName = new Map(agentProfiles.map((p) => [p.id, p.display_name]));
+  const profileMap = new Map(agentProfiles.map((p) => [p.id, p]));
 
   const rows = tasks.map((task) => {
     const session = sessions
@@ -56,9 +57,8 @@ export function BestOfCompare({ onShowGraph }: { onShowGraph: () => void }) {
           style={{ gridTemplateColumns: `repeat(${Math.min(rows.length, 3)}, minmax(0, 1fr))` }}
         >
           {rows.map(({ task, session, worktree }) => {
-            const agent = task.agent_profile_id
-              ? (profileName.get(task.agent_profile_id) ?? 'Agent')
-              : 'Agent';
+            const profile = task.agent_profile_id ? profileMap.get(task.agent_profile_id) : undefined;
+            const agent = profile?.display_name ?? 'Agent';
             const canReview = Boolean(worktree && worktree.status !== 'cleaned');
             const stats: Array<[string, string]> = [
               ['Files changed', worktree ? String(worktree.changed_files_count) : '—'],
@@ -77,7 +77,13 @@ export function BestOfCompare({ onShowGraph }: { onShowGraph: () => void }) {
                 className="rounded-[16px] bg-[#0F0F14] border border-white/[0.1] p-4 flex flex-col"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-[15px] font-semibold text-white truncate">{agent}</h3>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AgentProviderIcon
+                      provider={profile?.provider ?? session?.provider ?? 'generic_cli'}
+                      className="w-4 h-4 shrink-0"
+                    />
+                    <h3 className="text-[15px] font-semibold text-white truncate">{agent}</h3>
+                  </div>
                   <TaskStateBadge state={task.state} />
                 </div>
                 {worktree && (

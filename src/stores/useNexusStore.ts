@@ -1353,6 +1353,7 @@ export const useNexusStore = create<NexusStoreState>((set, get) => ({
         terminalId: info.id,
         title: info.title,
         isAgent: true,
+        agentProvider: detected?.provider ?? profile?.provider,
       };
       set((s) => ({
         activeNav: 'workbench',

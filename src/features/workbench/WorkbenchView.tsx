@@ -266,7 +266,10 @@ function PaneSurface({
                   >
                     {tab.kind === 'terminal' ? (
                       tab.isAgent ? (
-                        <Bot className="w-3.5 h-3.5 shrink-0 text-[#F4F4F6]" aria-hidden="true" />
+                        <AgentProviderIcon
+                          provider={tab.agentProvider ?? 'generic_cli'}
+                          className="w-3.5 h-3.5 shrink-0"
+                        />
                       ) : (
                         <Terminal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       )
@@ -656,7 +659,7 @@ function PaneSurface({
                       }
                       className="nx-btn-hero h-10 px-4.5 rounded-[9px] inline-flex items-center gap-2.5 text-[13px] font-semibold cursor-pointer"
                     >
-                      <AgentProviderIcon provider={primaryAgent.provider} monochrome className="w-4 h-4 shrink-0" />
+                      <AgentProviderIcon provider={primaryAgent.provider} className="w-4 h-4 shrink-0" />
                       <span>Launch {primaryAgent.agent_name}</span>
                       {primaryAgent.version && (
                         <span className="font-mono text-[11px] px-1.5 py-[1px] rounded bg-black/10 text-black/75">

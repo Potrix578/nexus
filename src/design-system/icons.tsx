@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import type { AgentProvider } from '@/types/nexus';
 import { cn } from '@/design-system/cn';
 
@@ -17,13 +19,13 @@ export function NexusGlyph({ className }: { className?: string }) {
         fill="currentColor"
       />
       {/* Cyan focal nexus node */}
-      <rect x="16" y="4" width="4" height="4" rx="1.2" fill="#B1B1B1" />
+      <rect x="16" y="4" width="4" height="4" rx="1.2" fill="#38BDF8" />
     </svg>
   );
 }
 
 /**
- * Bespoke geometric brand icons for each supported coding agent CLI.
+ * Bespoke brand-faithful geometric icons for each supported coding agent CLI.
  */
 export function AgentProviderIcon({
   provider,
@@ -34,44 +36,72 @@ export function AgentProviderIcon({
   className?: string;
   monochrome?: boolean;
 }) {
+  const uid = useId().replace(/:/g, '');
+
   switch (provider) {
     case 'claude_code':
-      // Radiant precision starburst (Anthropic / Claude aesthetic)
+      // Authentic Anthropic Claude organic 12-spoke terracotta starburst
       return (
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#A9A9A9]')}
+          className={cn(className, !monochrome && 'text-[#D97757]')}
           aria-hidden="true"
         >
           <path
-            d="M12 2.5V8.5M12 15.5V21.5M2.5 12H8.5M15.5 12H21.5M5.3 5.3L9.5 9.5M14.5 14.5L18.7 18.7M18.7 5.3L14.5 9.5M9.5 14.5L5.3 18.7"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
+            fill="currentColor"
+            d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z"
           />
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
         </svg>
       );
 
-    case 'antigravity_cli':
-      // Ascending delta / orbital chevron (Antigravity aesthetic)
+    case 'antigravity_cli': {
+      // Sculpted Google Antigravity floating arched "A" mark with multi-color spectrum gradient
+      const agGrad = `nx-ag-${uid}`;
+      const agGlow = `nx-agg-${uid}`;
       return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className={cn(className, !monochrome && 'text-[#C8C8C8]')}
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          {!monochrome && (
+            <defs>
+              <linearGradient
+                id={agGrad}
+                x1="3.5"
+                y1="20.5"
+                x2="20.5"
+                y2="4.5"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#EA4335" />
+                <stop offset="28%" stopColor="#FBBC05" />
+                <stop offset="56%" stopColor="#34A853" />
+                <stop offset="82%" stopColor="#38BDF8" />
+                <stop offset="100%" stopColor="#4285F4" />
+              </linearGradient>
+              <radialGradient
+                id={agGlow}
+                cx="50%"
+                cy="24%"
+                r="65%"
+                gradientUnits="objectBoundingBox"
+              >
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+          )}
           <path
-            d="M12 3.2L20 19.4C20.25 19.9 19.75 20.4 19.25 20.15L12 16.4L4.75 20.15C4.25 20.4 3.75 19.9 4 19.4L12 3.2Z"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinejoin="round"
+            d="M12 2.4C10.35 2.4 9.05 3.45 8.1 5.25C6.45 8.45 4.85 13.4 3.05 17.75C2.35 19.45 3.45 21.15 5.15 20.6C7.55 19.85 9.65 15.85 12 15.85C14.35 15.85 16.45 19.85 18.85 20.6C20.55 21.15 21.65 19.45 20.95 17.75C19.15 13.4 17.55 8.45 15.9 5.25C14.95 3.45 13.65 2.4 12 2.4Z"
+            fill={monochrome ? 'currentColor' : `url(#${agGrad})`}
           />
-          <circle cx="12" cy="11.5" r="1.75" fill="currentColor" />
+          {!monochrome && (
+            <path
+              d="M12 2.4C10.35 2.4 9.05 3.45 8.1 5.25C6.45 8.45 4.85 13.4 3.05 17.75C2.35 19.45 3.45 21.15 5.15 20.6C7.55 19.85 9.65 15.85 12 15.85C14.35 15.85 16.45 19.85 18.85 20.6C20.55 21.15 21.65 19.45 20.95 17.75C19.15 13.4 17.55 8.45 15.9 5.25C14.95 3.45 13.65 2.4 12 2.4Z"
+              fill={`url(#${agGlow})`}
+            />
+          )}
         </svg>
       );
+    }
 
     case 'codex':
       // Geometric hexagonal precision knot (Codex aesthetic)
@@ -79,7 +109,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#D1D1D1]')}
+          className={cn(className, !monochrome && 'text-[#34D399]')}
           aria-hidden="true"
         >
           <path
@@ -104,7 +134,7 @@ export function AgentProviderIcon({
         <svg
           viewBox="0 0 24 24"
           fill="none"
-          className={cn(className, !monochrome && 'text-[#BFBFBF]')}
+          className={cn(className, !monochrome && 'text-[#E4E4EC]')}
           aria-hidden="true"
         >
           <rect
@@ -121,21 +151,27 @@ export function AgentProviderIcon({
         </svg>
       );
 
-    case 'gemini_cli':
-      // Crisp 4-point hyperbola star (Gemini aesthetic)
+    case 'gemini_cli': {
+      // Crisp 4-point Gemini sparkle with blue-violet gradient
+      const gemGrad = `nx-gem-${uid}`;
       return (
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className={cn(className, !monochrome && 'text-[#A2A2A2]')}
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          {!monochrome && (
+            <defs>
+              <linearGradient id={gemGrad} x1="2.5" y1="2.5" x2="21.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#60A5FA" />
+                <stop offset="55%" stopColor="#818CF8" />
+                <stop offset="100%" stopColor="#C084FC" />
+              </linearGradient>
+            </defs>
+          )}
           <path
             d="M12 2.5C12.8 8.1 15.9 11.2 21.5 12C15.9 12.8 12.8 15.9 12 21.5C11.2 15.9 8.1 12.8 2.5 12C8.1 11.2 11.2 8.1 12 2.5Z"
-            fill="currentColor"
+            fill={monochrome ? 'currentColor' : `url(#${gemGrad})`}
           />
         </svg>
       );
+    }
 
     default:
       // Generic CLI prompt frame

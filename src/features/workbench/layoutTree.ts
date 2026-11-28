@@ -1,3 +1,5 @@
+import type { AgentProvider } from '@/types/nexus';
+
 export type WorkbenchTab =
   | {
       id: string;
@@ -5,6 +7,7 @@ export type WorkbenchTab =
       terminalId: string;
       title: string;
       isAgent?: boolean;
+      agentProvider?: AgentProvider;
     }
   | {
       id: string;

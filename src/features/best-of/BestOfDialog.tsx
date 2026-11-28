@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 
 import { Button, FieldLabel, Input, ModalDialog, Textarea } from '@/design-system/primitives';
 import { cn } from '@/design-system/cn';
+import { AgentProviderIcon } from '@/design-system/icons';
 import { useNexusStore } from '@/stores/useNexusStore';
 import { planBestOf, useBestOfDialog } from '@/features/best-of/bestOf';
 import { IssueImport } from '@/features/github/IssueImport';
@@ -125,7 +126,10 @@ export function BestOfDialog() {
                         : 'bg-[#0F0F14] border-white/[0.1] text-[#C4C4CC] hover:border-white/[0.22]',
                     )}
                   >
-                    <span className="truncate">{p.display_name}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <AgentProviderIcon provider={p.provider} className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{p.display_name}</span>
+                    </span>
                     <span
                       className={cn(
                         'w-4.5 h-4.5 rounded-full flex items-center justify-center shrink-0',

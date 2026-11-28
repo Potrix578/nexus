@@ -10,6 +10,7 @@ import {
   StatusDot,
 } from '@/design-system/primitives';
 import { cn } from '@/design-system/cn';
+import { AgentProviderIcon } from '@/design-system/icons';
 import { formatDurationMs, formatRelativeTime } from '@/design-system/format';
 import { nexusApi } from '@/services/ipc';
 import { useNexusStore } from '@/stores/useNexusStore';
@@ -192,8 +193,11 @@ export function SessionsView() {
                           {label.task ?? label.agent}
                         </span>
                       </div>
-                      <div className="pl-3.5 mt-0.5 text-[11.5px] text-[#8E8E9C] truncate">
-                        {label.agent} · {formatRelativeTime(s.started_at)}
+                      <div className="pl-3.5 mt-0.5 flex items-center gap-1.5 text-[11.5px] text-[#8E8E9C] min-w-0">
+                        <AgentProviderIcon provider={s.provider} className="w-3 h-3 shrink-0" />
+                        <span className="truncate">
+                          {label.agent} · {formatRelativeTime(s.started_at)}
+                        </span>
                       </div>
                     </button>
                   );
@@ -207,6 +211,10 @@ export function SessionsView() {
               <div className="px-6 py-4 border-b border-white/[0.08] bg-[#101015] flex items-start justify-between gap-4 shrink-0">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5 min-w-0">
+                    <AgentProviderIcon
+                      provider={activeSession.provider}
+                      className="w-4 h-4 shrink-0"
+                    />
                     <h2 className="text-[15.5px] font-semibold tracking-[-0.02em] text-[#F4F4F6] truncate">
                       {activeLabel.task ?? activeLabel.agent}
                     </h2>
