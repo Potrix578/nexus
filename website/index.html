@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NEXUS: run every coding agent at once, each on its own branch</title>
+    <meta
+      name="description"
+      content="NEXUS is a desktop app for running Claude Code, Codex, Antigravity and OpenCode side by side. Each agent works in its own Git worktree, and you review every diff before it merges. Free download for Windows."
+    />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="NEXUS: run every coding agent at once" />
+    <meta
+      property="og:description"
+      content="Run Claude Code, Codex, Antigravity and OpenCode side by side, each in its own Git worktree. Local-first, no account."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/shots/workspace.webp" />
+    <link rel="icon" href="assets/nexus-icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Relative to the page, so the fonts resolve at a domain root and under /nexus/ alike. */
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-latin-opsz-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+          U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+          U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('assets/fonts/inter-latin-ext-opsz-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+          U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        src: url('assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      html { background: #000; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 2rem; font-family: sans-serif; color: #fff; background: #000">
+        NEXUS for Windows:
+        <a style="color: #fff" href="https://github.com/Potrix578/nexus/releases/latest">download the latest release on GitHub</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
