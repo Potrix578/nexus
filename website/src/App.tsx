@@ -18,7 +18,7 @@ export function App() {
         <FeatureTabs />
         <Principles />
         <Download release={release} />
-        <Faq />
+        <Faq release={release} />
       </main>
       <Footer />
     </>

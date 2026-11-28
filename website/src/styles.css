@@ -994,6 +994,18 @@ ul.list-group .list-row + .list-row::before {
   margin-top: 1.25rem;
 }
 
+.store-others {
+  margin-top: 0.85rem;
+  color: var(--label-2);
+  font-size: 0.9375rem;
+}
+
+.store-others a {
+  color: var(--label);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .store-free {
   color: var(--label-2);
   font-size: 0.9375rem;

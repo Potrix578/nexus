@@ -1,7 +1,14 @@
 import { useState } from 'react';
 
 import { Icon } from './Icon';
-import { REPO_URL, type ReleaseInfo } from '../lib/release';
+import {
+  PLATFORM_LABEL,
+  PLATFORM_REQUIREMENTS,
+  REPO_URL,
+  detectPlatform,
+  type Platform,
+  type ReleaseInfo,
+} from '../lib/release';
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -27,38 +34,62 @@ function CopyButton({ text }: { text: string }) {
 }
 
 /** Laid out like an App Store product page: icon, name, Get button, then "Information". */
+const INSTALL_NOTE: Record<Platform, string> = {
+  windows: 'Your user account, no admin rights needed',
+  mac: 'Drag NEXUS into Applications',
+  linux: 'AppImage: make it executable and run it',
+};
+
+/** Laid out like an App Store product page: icon, name, Get button, then "Information". */
 export function Download({ release }: { release: ReleaseInfo }) {
-  const info: Array<[string, React.ReactNode]> = [
-    ['Version', release.version],
-    ['Size', release.sizeLabel],
-    ['Compatibility', 'Windows 10 and 11, 64-bit'],
-    ['Installs for', 'Your user account, no admin rights needed'],
-    ['File', <code key="f">{release.fileName}</code>],
-  ];
+  const visitor = detectPlatform();
+  const primary: Platform = release.assets[visitor] ? visitor : 'windows';
+  const asset = release.assets[primary];
+  const others = (Object.keys(release.assets) as Platform[]).filter((p) => p !== primary);
+  const hasMac = Boolean(release.assets.mac);
+  const hasLinux = Boolean(release.assets.linux);
+
+  const info: Array<[string, React.ReactNode]> = asset
+    ? [
+        ['Version', release.version],
+        ['Size', asset.sizeLabel],
+        ['Compatibility', PLATFORM_REQUIREMENTS[primary]],
+        ['Installs', INSTALL_NOTE[primary]],
+        ['File', <code key="f">{asset.fileName}</code>],
+      ]
+    : [['Version', release.version]];
+
   return (
     <section className="section download" id="download" aria-labelledby="download-title">
       <div className="container">
         <div className="store-card">
           <div className="store-head">
-            <img
-              className="store-icon"
-              src="assets/nexus-icon.svg"
-              alt=""
-              width={112}
-              height={112}
-            />
+            <img className="store-icon" src="assets/nexus-icon.svg" alt="" width={112} height={112} />
             <div className="store-meta">
               <h2 className="title-1" id="download-title">
                 NEXUS
               </h2>
               <p className="store-subtitle">Run every coding agent at once</p>
               <div className="store-actions">
-                <a className="button button-primary button-large" href={release.downloadUrl}>
-                  <Icon name="download" />
-                  Download for Windows
-                </a>
+                {asset && (
+                  <a className="button button-primary button-large" href={asset.downloadUrl}>
+                    <Icon name="download" />
+                    Download for {PLATFORM_LABEL[primary]}
+                  </a>
+                )}
                 <span className="store-free">Free</span>
               </div>
+              {others.length > 0 && (
+                <p className="store-others">
+                  Also for{' '}
+                  {others.map((p, i) => (
+                    <span key={p}>
+                      {i > 0 && (i === others.length - 1 ? ' and ' : ', ')}
+                      <a href={release.assets[p]!.downloadUrl}>{PLATFORM_LABEL[p]}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
           </div>
 
@@ -70,21 +101,23 @@ export function Download({ release }: { release: ReleaseInfo }) {
                 <dd>{v}</dd>
               </div>
             ))}
-            <div className="list-row list-row-wrap">
-              <dt>SHA-256</dt>
-              <dd className="checksum">
-                {release.sha256 ? (
-                  <>
-                    <code>{release.sha256}</code>
-                    <CopyButton text={release.sha256} />
-                  </>
-                ) : (
-                  <a href={release.notesUrl} rel="noopener">
-                    Listed on the release page
-                  </a>
-                )}
-              </dd>
-            </div>
+            {asset && (
+              <div className="list-row list-row-wrap">
+                <dt>SHA-256</dt>
+                <dd className="checksum">
+                  {asset.sha256 ? (
+                    <>
+                      <code>{asset.sha256}</code>
+                      <CopyButton text={asset.sha256} />
+                    </>
+                  ) : (
+                    <a href={release.notesUrl} rel="noopener">
+                      Listed on the release page
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="store-links">
             <a href={release.notesUrl} rel="noopener">
@@ -107,27 +140,42 @@ export function Download({ release }: { release: ReleaseInfo }) {
                 <strong>An agent CLI</strong>, installed and signed in, such as Claude Code or Codex.
               </li>
               <li>
-                <strong>Microsoft Edge WebView2.</strong> Built into Windows 11; on Windows 10 the
-                installer fetches it if it’s missing.
+                <strong>Windows only: Microsoft Edge WebView2.</strong> Built into Windows 11; on
+                Windows 10 the installer fetches it if it’s missing.
               </li>
             </ul>
           </div>
           <div className="card">
-            <h3 className="title-3">If Windows shows a warning</h3>
+            <h3 className="title-3">If your system shows a warning</h3>
             <p>
-              The installer isn’t code-signed yet, so SmartScreen may say it “protected your PC”.
-              Select <em>More info</em>, then <em>Run anyway</em>. To check the file, compare its
-              checksum:
+              The installers aren’t code-signed yet. On Windows, SmartScreen may say it “protected
+              your PC”: select <em>More info</em>, then <em>Run anyway</em>.
+              {hasMac && (
+                <>
+                  {' '}
+                  On macOS, right-click NEXUS in Applications and choose <em>Open</em> the first
+                  time.
+                </>
+              )}{' '}
+              To check a download, compare its checksum:
             </p>
             <pre className="code">
-              <code>Get-FileHash .\{release.fileName} -Algorithm SHA256</code>
+              <code>
+                {primary === 'windows'
+                  ? `Get-FileHash .\\${asset?.fileName ?? 'NEXUS_x64-setup.exe'} -Algorithm SHA256`
+                  : `shasum -a 256 ${asset?.fileName ?? 'NEXUS.dmg'}`}
+              </code>
             </pre>
           </div>
           <div className="card">
             <h3 className="title-3" id="source">
-              On macOS or Linux
+              {hasMac && hasLinux ? 'Build it yourself' : 'On other systems'}
             </h3>
-            <p>There’s no installer yet. With Rust, Node.js 20 and Git you can build it yourself:</p>
+            <p>
+              {hasMac && hasLinux
+                ? 'Prefer building from source? With Rust, Node.js 20 and Git:'
+                : 'Where there’s no installer yet, you can build NEXUS with Rust, Node.js 20 and Git:'}
+            </p>
             <pre className="code">
               <code>{`git clone ${REPO_URL}.git
 cd nexus
@@ -162,13 +210,21 @@ const FAQ = [
     q: 'Why does Windows warn me about the installer?',
     a: 'The installer isn’t code-signed yet, so SmartScreen doesn’t recognise it. Choose More info, then Run anyway, and compare the SHA-256 checksum above if you want to verify the file.',
   },
-  {
-    q: 'Is there a macOS or Linux version?',
-    a: 'Not as an installer yet. NEXUS is built with Tauri, so you can build it from source on macOS or Linux with Rust, Node.js 20 and Git.',
-  },
 ];
 
-export function Faq() {
+function platformAnswer(release: ReleaseInfo): string {
+  const extra = (['mac', 'linux'] as Platform[]).filter((p) => release.assets[p]);
+  if (extra.length === 2) {
+    return 'Yes. Download the macOS or Linux build above. They aren’t signed yet, so the first launch may need an extra confirmation.';
+  }
+  if (extra.length === 1) {
+    return `There’s a ${PLATFORM_LABEL[extra[0]!]} build above. For other systems, build from source with Rust, Node.js 20 and Git.`;
+  }
+  return 'Not as an installer yet. NEXUS is built with Tauri, so you can build it from source on macOS or Linux with Rust, Node.js 20 and Git.';
+}
+
+export function Faq({ release }: { release: ReleaseInfo }) {
+  const items = [...FAQ, { q: 'Is there a macOS or Linux version?', a: platformAnswer(release) }];
   return (
     <section className="section" id="faq" aria-labelledby="faq-title">
       <div className="container narrow">
@@ -178,7 +234,7 @@ export function Faq() {
           </h2>
         </div>
         <div className="list-group faq-list">
-          {FAQ.map((item) => (
+          {items.map((item) => (
             <details key={item.q} className="faq-item">
               <summary>
                 <span>{item.q}</span>

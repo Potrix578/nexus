@@ -1,9 +1,18 @@
 import { AgentDemo } from './AgentDemo';
 import { Icon } from './Icon';
-import { REPO_URL, isWindowsVisitor, type ReleaseInfo } from '../lib/release';
+import {
+  PLATFORM_LABEL,
+  PLATFORM_REQUIREMENTS,
+  REPO_URL,
+  detectPlatform,
+  type ReleaseInfo,
+} from '../lib/release';
 
 export function Hero({ release }: { release: ReleaseInfo }) {
-  const onWindows = isWindowsVisitor();
+  const visitor = detectPlatform();
+  // Offer the visitor's own OS when this release has it, otherwise Windows (always published).
+  const platform = release.assets[visitor] ? visitor : 'windows';
+  const asset = release.assets[platform];
   return (
     <section className="hero" id="top">
       <div className="container hero-copy">
@@ -19,22 +28,26 @@ export function Hero({ release }: { release: ReleaseInfo }) {
           every diff before it merges.
         </p>
         <div className="cta-row">
-          <a className="button button-primary button-large" href={release.downloadUrl}>
-            <Icon name="download" />
-            Download for Windows
-          </a>
+          {asset && (
+            <a className="button button-primary button-large" href={asset.downloadUrl}>
+              <Icon name="download" />
+              Download for {PLATFORM_LABEL[platform]}
+            </a>
+          )}
           <a className="button button-tinted button-large" href={REPO_URL} rel="noopener">
             <Icon name="github" />
             View on GitHub
           </a>
         </div>
-        <p className="cta-meta">
-          Free for Windows 10 and 11, {release.sizeLabel}. No account needed.
-        </p>
-        {!onWindows && (
+        {asset && (
+          <p className="cta-meta">
+            Free for {PLATFORM_REQUIREMENTS[platform]}, {asset.sizeLabel}. No account needed.
+          </p>
+        )}
+        {platform !== visitor && (
           <p className="os-note">
-            NEXUS is available for Windows only for now. On macOS or Linux you can{' '}
-            <a href="#source">build it from source</a>.
+            There’s no {PLATFORM_LABEL[visitor]} installer in this release yet. You can{' '}
+            <a href="#source">build NEXUS from source</a>.
           </p>
         )}
       </div>

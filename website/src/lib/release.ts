@@ -3,24 +3,46 @@ import { useEffect, useState } from 'react';
 export const REPO = 'Potrix578/nexus';
 export const REPO_URL = `https://github.com/${REPO}`;
 
-export interface ReleaseInfo {
-  version: string;
+export type Platform = 'windows' | 'mac' | 'linux';
+
+export interface PlatformAsset {
   fileName: string;
   downloadUrl: string;
   sizeLabel: string;
-  /** Null when GitHub doesn't report a digest; never fall back to another release's hash. */
+  /** Null when GitHub doesn't report a digest; never fall back to another file's hash. */
   sha256: string | null;
-  notesUrl: string;
 }
 
-/** Published v0.2.0 installer; used until (or unless) the GitHub API answers. */
+export interface ReleaseInfo {
+  version: string;
+  notesUrl: string;
+  assets: Partial<Record<Platform, PlatformAsset>>;
+}
+
+export const PLATFORM_LABEL: Record<Platform, string> = {
+  windows: 'Windows',
+  mac: 'macOS',
+  linux: 'Linux',
+};
+
+export const PLATFORM_REQUIREMENTS: Record<Platform, string> = {
+  windows: 'Windows 10 and 11, 64-bit',
+  mac: 'macOS 11 or newer, Apple Silicon and Intel',
+  linux: 'x86-64 Linux with WebKitGTK 4.1',
+};
+
+/** Published v0.2.0 (Windows only); used until (or unless) the GitHub API answers. */
 export const FALLBACK_RELEASE: ReleaseInfo = {
   version: '0.2.0',
-  fileName: 'NEXUS_0.2.0_x64-setup.exe',
-  downloadUrl: `${REPO_URL}/releases/download/v0.2.0/NEXUS_0.2.0_x64-setup.exe`,
-  sizeLabel: '7.1 MB',
-  sha256: 'c6e38df4ca2310efbf66e1b486d64c32f2ed4f600fcef507ed4fb91d80537f4e',
   notesUrl: `${REPO_URL}/releases/tag/v0.2.0`,
+  assets: {
+    windows: {
+      fileName: 'NEXUS_0.2.0_x64-setup.exe',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.0/NEXUS_0.2.0_x64-setup.exe`,
+      sizeLabel: '7.1 MB',
+      sha256: 'c6e38df4ca2310efbf66e1b486d64c32f2ed4f600fcef507ed4fb91d80537f4e',
+    },
+  },
 };
 
 interface GitHubAsset {
@@ -36,10 +58,24 @@ interface GitHubRelease {
   assets: GitHubAsset[];
 }
 
-const INSTALLER = /_x64-setup\.exe$/i;
+// Installer per platform. Updater-only files (.sig, .tar.gz, latest.json) never match.
+const PATTERNS: Record<Platform, RegExp> = {
+  windows: /_x64-setup\.exe$/i,
+  mac: /\.dmg$/i,
+  linux: /\.AppImage$/i,
+};
+
+function toAsset(a: GitHubAsset): PlatformAsset {
+  return {
+    fileName: a.name,
+    downloadUrl: a.browser_download_url,
+    sizeLabel: `${(a.size / 1e6).toFixed(1)} MB`,
+    sha256: a.digest?.startsWith('sha256:') ? a.digest.slice('sha256:'.length) : null,
+  };
+}
 
 /**
- * The newest Windows installer from GitHub Releases, so a new release updates the site without a
+ * The newest installers from GitHub Releases, so a new release updates the site without a
  * rebuild. Rate limits or network errors simply keep the fallback.
  */
 export function useLatestRelease(): ReleaseInfo {
@@ -53,17 +89,17 @@ export function useLatestRelease(): ReleaseInfo {
     })
       .then((res) => (res.ok ? (res.json() as Promise<GitHubRelease>) : null))
       .then((data) => {
-        const asset = data?.assets.find((a) => INSTALLER.test(a.name));
-        if (!data || !asset) return;
+        if (!data) return;
+        const assets: ReleaseInfo['assets'] = {};
+        for (const platform of Object.keys(PATTERNS) as Platform[]) {
+          const match = data.assets.find((a) => PATTERNS[platform].test(a.name));
+          if (match) assets[platform] = toAsset(match);
+        }
+        if (Object.keys(assets).length === 0) return;
         setRelease({
           version: data.tag_name.replace(/^v/, ''),
-          fileName: asset.name,
-          downloadUrl: asset.browser_download_url,
-          sizeLabel: `${(asset.size / 1e6).toFixed(1)} MB`,
-          sha256: asset.digest?.startsWith('sha256:')
-            ? asset.digest.slice('sha256:'.length)
-            : null,
           notesUrl: data.html_url,
+          assets,
         });
       })
       .catch(() => {});
@@ -73,10 +109,13 @@ export function useLatestRelease(): ReleaseInfo {
   return release;
 }
 
-export function isWindowsVisitor(): boolean {
+export function detectPlatform(): Platform {
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-  const platform = nav.userAgentData?.platform ?? navigator.platform ?? '';
-  return /win/i.test(platform) || /Windows/i.test(navigator.userAgent);
+  const hint = `${nav.userAgentData?.platform ?? ''} ${navigator.platform ?? ''} ${navigator.userAgent}`;
+  if (/win/i.test(hint)) return 'windows';
+  if (/mac|iphone|ipad/i.test(hint)) return 'mac';
+  if (/linux|x11|cros/i.test(hint)) return 'linux';
+  return 'windows';
 }
 
 export function usePrefersReducedMotion(): boolean {
