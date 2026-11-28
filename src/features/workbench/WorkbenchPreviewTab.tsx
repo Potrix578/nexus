@@ -226,7 +226,7 @@ export function WorkbenchPreviewTab({ initialUrl }: { initialUrl: string }) {
                   aria-hidden="true"
                   className={cn(
                     'w-1.5 h-1.5 rounded-full',
-                    active ? 'bg-[#060608]' : 'bg-[#B1B1B1]',
+                    active ? 'bg-[#060608]' : 'bg-[#34D399]',
                   )}
                 />
                 <span>:{p.port}</span>
@@ -244,15 +244,15 @@ export function WorkbenchPreviewTab({ initialUrl }: { initialUrl: string }) {
         {showStandby ? (
           <div className="h-full w-full nx-ambient-canvas flex items-center justify-center p-6">
             <div className="nx-surface w-full max-w-[440px] rounded-[12px] p-6 space-y-5 text-center">
-              <div className="w-11 h-11 rounded-[12px] bg-[#191920] border border-white/[0.12] flex items-center justify-center mx-auto text-[#B1B1B1]">
+              <div className="w-11 h-11 rounded-[12px] bg-[#191920] border border-[#38BDF8]/25 flex items-center justify-center mx-auto text-[#38BDF8]">
                 <Radio className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
                 <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#F4F4F6]">
                   Waiting for server on :{targetLocalPort}
                 </h3>
-                <p className="text-[11px] font-mono text-[#B1B1B1] mt-1 inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] animate-pulse" aria-hidden="true" />
+                <p className="text-[11px] font-mono text-[#7DD3FC] mt-1 inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] animate-pulse" aria-hidden="true" />
                   Auto-detecting every 2.5s…
                 </p>
                 <p className="text-[12.5px] text-[#9A9AA8] mt-1.5 leading-relaxed">

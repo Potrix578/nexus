@@ -764,7 +764,7 @@ export function CommandPalette() {
                       <span className="truncate">{item.label}</span>
                       {item.current && (
                         <span
-                          className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] shrink-0"
+                          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shrink-0"
                           aria-label="Active"
                         />
                       )}

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/design-system/cn';
+import { AgentProviderIcon } from '@/design-system/icons';
 import {
   Badge,
   Button,
@@ -337,16 +338,16 @@ export function AppShell({
             {/* Top-Level Mode Switcher */}
             <nav
               aria-label="Primary views"
-              className="flex items-center gap-0.5 bg-[#0D0D11] border border-white/[0.1] p-0.5 rounded-[9px]"
+              className="flex items-center gap-0.5 bg-[#0D0D12] border border-white/[0.11] p-0.5 rounded-[9px] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
             >
               <button
                 type="button"
                 aria-current={activeNav === 'workbench' ? 'page' : undefined}
                 onClick={() => setActiveNav('workbench')}
                 className={cn(
-                  'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
+                  'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                   activeNav === 'workbench'
-                    ? 'bg-[#F4F4F6] text-[#060608] font-semibold'
+                    ? 'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEF] text-[#060608] font-semibold shadow-[0_2px_10px_rgba(255,255,255,0.18)]'
                     : 'text-[#9A9AA8] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
                 )}
               >
@@ -358,9 +359,9 @@ export function AppShell({
                 aria-current={activeNav === 'orchestration' ? 'page' : undefined}
                 onClick={() => setActiveNav('orchestration')}
                 className={cn(
-                  'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
+                  'h-7 px-3 rounded-[7px] text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                   activeNav === 'orchestration'
-                    ? 'bg-[#F4F4F6] text-[#060608] font-semibold'
+                    ? 'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEF] text-[#060608] font-semibold shadow-[0_2px_10px_rgba(255,255,255,0.18)]'
                     : 'text-[#9A9AA8] font-medium hover:text-[#FFFFFF] hover:bg-white/[0.06]',
                 )}
               >
@@ -442,17 +443,17 @@ export function AppShell({
             type="button"
             aria-label="Open command palette"
             onClick={() => openCommandPalette('all')}
-            className="hidden md:flex items-center justify-between w-[330px] lg:w-[380px] h-8 px-3.5 bg-[#0F0F14] border border-white/[0.1] hover:border-white/[0.22] hover:bg-[#16161C] rounded-full text-[12px] text-[#9A9AA8] hover:text-[#F4F4F6] cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+            className="hidden md:flex items-center justify-between w-[330px] lg:w-[390px] h-8 px-3.5 bg-[#0F0F15] border border-white/[0.11] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] hover:border-white/[0.24] hover:bg-[#16161E] rounded-full text-[12px] text-[#9A9AA8] hover:text-[#F4F4F6] cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
           >
             <span className="flex items-center gap-2 truncate">
               <Command className="w-3.5 h-3.5 text-[#8A8A98] shrink-0" aria-hidden="true" />
               <span className="truncate">Jump to file, worktree, or command…</span>
             </span>
             <span className="flex items-center gap-1 shrink-0 ml-2">
-              <kbd className="font-mono text-[11px] px-1.5 py-[1px] rounded-full bg-[#191920] border border-white/[0.12] text-[#C8C8D4]">
+              <kbd className="nx-kbd text-[10.5px] px-1.5 py-[1px] rounded-full text-[#D4D4DC]">
                 Ctrl P
               </kbd>
-              <kbd className="font-mono text-[11px] px-1.5 py-[1px] rounded-full bg-[#191920] border border-white/[0.12] text-[#C8C8D4]">
+              <kbd className="nx-kbd text-[10.5px] px-1.5 py-[1px] rounded-full text-[#D4D4DC]">
                 Ctrl K
               </kbd>
             </span>
@@ -497,7 +498,7 @@ export function AppShell({
               >
                 <Badge tone="cyan">
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] animate-pulse"
+                    className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_6px_rgba(56,189,248,0.85)] animate-pulse"
                     aria-hidden="true"
                   />
                   {runningSessions} running
@@ -570,9 +571,9 @@ export function AppShell({
         )}
 
         {hasInterruptedRecovery && recoveryReport && (
-          <div className="mx-2 mb-1.5 px-3.5 py-2 rounded-[8px] bg-[#131318] border border-[#C8C8C8]/28 text-[12px] text-[#F4F4F6] flex items-center justify-between gap-3">
+          <div className="mx-2 mb-1.5 px-3.5 py-2 rounded-[8px] bg-[#131318] border border-[#FBBF24]/30 text-[12px] text-[#F4F4F6] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <RotateCcw className="w-3.5 h-3.5 text-[#C8C8C8]" aria-hidden="true" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
               <span>
                 Recovered interrupted run: {recoveryReport.interrupted_mission_ids.length}{' '}
                 mission(s), {recoveryReport.interrupted_task_ids.length} task(s) halted safely with{' '}
@@ -839,10 +840,10 @@ export function AppShell({
                               {showPrimary && (
                                 <div
                                   className={cn(
-                                    'group relative rounded-[8px] border transition-[background-color,border-color] duration-150',
+                                    'group relative rounded-[9px] border transition-[background-color,border-color,box-shadow] duration-150',
                                     primarySelected
-                                      ? 'bg-[#17171E] border-white/[0.16]'
-                                      : 'bg-transparent border-transparent hover:bg-[#111116] hover:border-white/[0.07]',
+                                      ? 'bg-[#171720] border-white/[0.17] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] before:content-[""] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2.5px] before:rounded-full before:bg-[#38BDF8]'
+                                      : 'bg-transparent border-transparent hover:bg-[#111117] hover:border-white/[0.08]',
                                   )}
                                 >
                                   <button
@@ -889,14 +890,14 @@ export function AppShell({
                                               primaryUnread === 'error'
                                                 ? 'bg-[#F87171]'
                                                 : primaryUnread === 'approval'
-                                                  ? 'bg-[#C8C8C8]'
-                                                  : 'bg-[#BBBBBB]',
+                                                  ? 'bg-[#FBBF24]'
+                                                  : 'bg-[#34D399]',
                                             )}
                                           />
                                         )}
                                         {primaryDirty > 0 && (
                                           <span
-                                            className="flex items-center gap-0.5 text-[#D7D7D7]"
+                                            className="flex items-center gap-0.5 text-[#FCD34D]"
                                             title={`${primaryDirty} changed file${primaryDirty === 1 ? '' : 's'}`}
                                           >
                                             <FileDiff className="w-3 h-3" aria-hidden="true" />
@@ -905,7 +906,7 @@ export function AppShell({
                                         )}
                                         {rootTerms > 0 && (
                                           <span
-                                            className="flex items-center gap-0.5 text-[#C8C8C8]"
+                                            className="flex items-center gap-0.5 text-[#7DD3FC]"
                                             title={`${rootTerms} open terminal${rootTerms === 1 ? '' : 's'}`}
                                           >
                                             <Terminal className="w-3 h-3" aria-hidden="true" />
@@ -973,10 +974,10 @@ export function AppShell({
                                   <div
                                     key={wt.id}
                                     className={cn(
-                                      'group relative rounded-[8px] border transition-[background-color,border-color] duration-150',
+                                      'group relative rounded-[9px] border transition-[background-color,border-color,box-shadow] duration-150',
                                       selected
-                                        ? 'bg-[#17171E] border-white/[0.16]'
-                                        : 'bg-transparent border-transparent hover:bg-[#111116] hover:border-white/[0.07]',
+                                        ? 'bg-[#171720] border-white/[0.17] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] before:content-[""] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2.5px] before:rounded-full before:bg-[#38BDF8]'
+                                        : 'bg-transparent border-transparent hover:bg-[#111117] hover:border-white/[0.08]',
                                     )}
                                   >
                                     <button
@@ -1012,14 +1013,14 @@ export function AppShell({
                                                 wtUnread === 'error'
                                                   ? 'bg-[#F87171]'
                                                   : wtUnread === 'approval'
-                                                    ? 'bg-[#C8C8C8]'
-                                                    : 'bg-[#BBBBBB]',
+                                                    ? 'bg-[#FBBF24]'
+                                                    : 'bg-[#34D399]',
                                               )}
                                             />
                                           )}
                                           {wt.changed_files_count > 0 && (
                                             <span
-                                              className="flex items-center gap-0.5 text-[#D7D7D7]"
+                                              className="flex items-center gap-0.5 text-[#FCD34D]"
                                               title={`${wt.changed_files_count} changed file${wt.changed_files_count === 1 ? '' : 's'}`}
                                             >
                                               <FileDiff className="w-3 h-3" aria-hidden="true" />
@@ -1028,7 +1029,7 @@ export function AppShell({
                                           )}
                                           {wtTerms > 0 && (
                                             <span
-                                              className="flex items-center gap-0.5 text-[#C8C8C8]"
+                                              className="flex items-center gap-0.5 text-[#7DD3FC]"
                                               title={`${wtTerms} open terminal${wtTerms === 1 ? '' : 's'}`}
                                             >
                                               <Terminal className="w-3 h-3" aria-hidden="true" />
@@ -1168,7 +1169,7 @@ export function AppShell({
 
           {/* Inset Precision Workspace Sheet */}
           <div className="flex-1 min-w-0 min-h-0 pr-2 pb-1.5 flex flex-col overflow-hidden">
-            <div className="flex-1 min-h-0 flex flex-col rounded-[14px] bg-[#0E0E12] border border-white/[0.1] overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col rounded-[14px] nx-sheet overflow-hidden">
               <div className="flex-1 min-h-0 flex overflow-hidden">
                 <main className="flex-1 min-w-0 min-h-0 overflow-hidden bg-[#0E0E12] select-text">
                   {center}
@@ -1219,7 +1220,7 @@ export function AppShell({
           <div className="flex items-center gap-3 min-w-0 font-mono">
             <span className="flex items-center gap-1.5 text-[#A4A4B2]">
               <span
-                className="w-1.5 h-1.5 rounded-full bg-[#BBBBBB]"
+                className="w-1.5 h-1.5 rounded-full bg-[#34D399] shadow-[0_0_6px_rgba(52,211,153,0.7)]"
                 aria-hidden="true"
               />
               <Database className="w-3 h-3 text-[#7F7F8E]" aria-hidden="true" />
@@ -1229,18 +1230,27 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setActiveNav('agents')}
-              className="hidden sm:flex items-center gap-1.5 text-[#A4A4B2] hover:text-white cursor-pointer tabular-nums transition-colors truncate rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+              className="hidden sm:flex items-center gap-2 text-[#A4A4B2] hover:text-white cursor-pointer tabular-nums transition-colors truncate rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45"
             >
-              <Bot className="w-3 h-3 text-[#8E8E9C] shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {installedAgents.length > 0
-                  ? installedAgents
-                      .map((a) =>
-                        a.version ? `${a.agent_name} ${a.version.split(' ')[0]}` : a.agent_name,
-                      )
-                      .join(' · ')
-                  : `${installedAgents.length}/${detectedAgents.length} agents`}
-              </span>
+              {installedAgents.length > 0 ? (
+                <span className="inline-flex items-center gap-2.5 truncate">
+                  {installedAgents.map((a) => (
+                    <span key={a.profile_id} className="inline-flex items-center gap-1.5 shrink-0">
+                      <AgentProviderIcon provider={a.provider} className="w-3 h-3 shrink-0" />
+                      <span>
+                        {a.version ? `${a.agent_name} ${a.version.split(' ')[0]}` : a.agent_name}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <>
+                  <Bot className="w-3 h-3 text-[#8E8E9C] shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    {installedAgents.length}/{detectedAgents.length} agents
+                  </span>
+                </>
+              )}
             </button>
 
             {totalCostUsd > 0 && (
@@ -1297,7 +1307,7 @@ export function AppShell({
               className={cn(
                 'h-5.5 px-2.5 rounded-full border inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/45',
                 pendingApprovals > 0
-                  ? 'bg-[#C8C8C8]/[0.16] text-[#D7D7D7] border-[#C8C8C8]/40 font-semibold'
+                  ? 'bg-[#FBBF24]/[0.16] text-[#FDE68A] border-[#FBBF24]/40 font-semibold'
                   : bottomPanelOpen && bottomTab === 'approvals'
                     ? 'bg-white/[0.14] border-white/[0.22] text-white'
                     : 'bg-[#0F0F14] border-white/[0.09] text-[#A4A4B2] hover:text-white hover:border-white/[0.18]',

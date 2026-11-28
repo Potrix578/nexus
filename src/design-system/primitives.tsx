@@ -24,15 +24,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'secondary', size = 'sm', type = 'button', ...props }, ref) => {
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-[#F4F4F6] text-[#060608] border border-[#FFFFFF] hover:bg-[#FFFFFF] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] font-semibold',
+        'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEF] text-[#060608] border border-white/95 hover:from-[#FFFFFF] hover:to-[#F7F7FA] shadow-[0_1px_6px_rgba(0,0,0,0.35),inset_0_1px_0_#FFFFFF] font-semibold',
       violet:
-        'bg-[#1D1D24] text-[#F4F4F6] border border-white/[0.18] hover:bg-[#26262F] hover:border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+        'bg-[#1D1D26] text-[#F4F4F6] border border-white/[0.18] hover:bg-[#262632] hover:border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)]',
       secondary:
-        'bg-[#16161C] text-[#F4F4F6] border border-white/[0.12] hover:bg-[#1F1F27] hover:border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.055)]',
+        'bg-[#16161D] text-[#F4F4F6] border border-white/[0.12] hover:bg-[#1F1F28] hover:border-white/[0.22] shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.065)]',
       ghost:
-        'bg-transparent text-[#A4A4B2] border border-transparent hover:bg-white/[0.075] hover:text-[#FFFFFF]',
+        'bg-transparent text-[#A4A4B2] border border-transparent hover:bg-white/[0.08] hover:text-[#FFFFFF]',
       danger:
-        'bg-[#F87171]/[0.1] text-[#FCA5A5] border border-[#F87171]/30 hover:bg-[#F87171]/[0.18] hover:border-[#F87171]/50',
+        'bg-[#F87171]/[0.11] text-[#FCA5A5] border border-[#F87171]/32 hover:bg-[#F87171]/[0.2] hover:border-[#F87171]/55 shadow-[inset_0_1px_0_rgba(248,113,113,0.12)]',
     };
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
       xs: 'h-6.5 px-2.5 text-[11px] gap-1 rounded-[6px]',
@@ -79,11 +79,11 @@ export function Tip({
         <Tooltip.Content
           side={side}
           sideOffset={7}
-          className="z-50 px-2.5 py-1 rounded-[7px] bg-[#16161C] border border-white/[0.14] text-[11.5px] text-[#F4F4F6] shadow-[0_10px_28px_rgba(0,0,0,0.78)] flex items-center gap-2 select-none"
+          className="z-50 px-2.5 py-1 rounded-[7px] bg-[#16161D]/95 backdrop-blur-md border border-white/[0.15] text-[11.5px] text-[#F4F4F6] shadow-[0_12px_32px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center gap-2 select-none"
         >
           <span>{label}</span>
           {shortcut && (
-            <kbd className="font-mono text-[11px] px-1.5 py-[1px] rounded bg-[#0A0A0D] border border-white/[0.12] text-[#A4A4B2]">
+            <kbd className="nx-kbd text-[10.5px] px-1.5 py-[1px] rounded-[5px] text-[#D4D4DC]">
               {shortcut}
             </kbd>
           )}
@@ -104,11 +104,11 @@ export function Badge({
 }) {
   const tones = {
     neutral: 'bg-white/[0.055] text-[#B4B4C2] border-white/[0.11]',
-    cyan: 'bg-[#B1B1B1]/[0.11] text-[#C8C8C8] border-[#B1B1B1]/30',
-    violet: 'bg-white/[0.09] text-[#E8E8EE] border-white/[0.18]',
-    emerald: 'bg-[#BBBBBB]/[0.1] text-[#D1D1D1] border-[#BBBBBB]/28',
-    amber: 'bg-[#C8C8C8]/[0.1] text-[#D7D7D7] border-[#C8C8C8]/30',
-    rose: 'bg-[#F87171]/[0.11] text-[#FCA5A5] border-[#F87171]/32',
+    cyan: 'bg-[#38BDF8]/[0.12] text-[#BAE6FD] border-[#38BDF8]/30',
+    violet: 'bg-[#A78BFA]/[0.12] text-[#DDD6FE] border-[#A78BFA]/30',
+    emerald: 'bg-[#34D399]/[0.11] text-[#A7F3D0] border-[#34D399]/30',
+    amber: 'bg-[#FBBF24]/[0.11] text-[#FDE68A] border-[#FBBF24]/30',
+    rose: 'bg-[#F87171]/[0.12] text-[#FCA5A5] border-[#F87171]/32',
   };
   return (
     <span
@@ -128,14 +128,14 @@ const TASK_STATE_META: Record<
   { label: string; tone: 'neutral' | 'cyan' | 'violet' | 'emerald' | 'amber' | 'rose'; dot: string }
 > = {
   pending: { label: 'Pending', tone: 'neutral', dot: 'bg-[#6E6E7C]' },
-  ready: { label: 'Ready', tone: 'violet', dot: 'bg-[#C4C4D0]' },
+  ready: { label: 'Ready', tone: 'violet', dot: 'bg-[#A78BFA]' },
   running: {
     label: 'Running',
     tone: 'cyan',
-    dot: 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)] animate-pulse',
+    dot: 'bg-[#38BDF8] shadow-[0_0_8px_rgba(56,189,248,0.85)] animate-pulse',
   },
-  waiting_approval: { label: 'Approval', tone: 'amber', dot: 'bg-[#C8C8C8]' },
-  succeeded: { label: 'Done', tone: 'emerald', dot: 'bg-[#BBBBBB]' },
+  waiting_approval: { label: 'Approval', tone: 'amber', dot: 'bg-[#FBBF24]' },
+  succeeded: { label: 'Done', tone: 'emerald', dot: 'bg-[#34D399]' },
   failed: { label: 'Failed', tone: 'rose', dot: 'bg-[#F87171]' },
   cancelled: { label: 'Cancelled', tone: 'neutral', dot: 'bg-[#5E5E6B]' },
   blocked: { label: 'Blocked', tone: 'neutral', dot: 'border border-[#8E8E9E]' },
@@ -169,7 +169,7 @@ export function MissionStatusBadge({ status }: { status: MissionStatus }) {
     <Badge tone={m.tone}>
       {status === 'running' && (
         <span
-          className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)] animate-pulse"
+          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-pulse"
           aria-hidden="true"
         />
       )}
@@ -196,7 +196,7 @@ export function SessionStateBadge({ state }: { state: SessionRuntimeState }) {
     <Badge tone={map[state]}>
       {state === 'running' && (
         <span
-          className="w-1.5 h-1.5 rounded-full bg-[#B1B1B1] animate-pulse"
+          className="w-1.5 h-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_6px_rgba(56,189,248,0.85)] animate-pulse"
           aria-hidden="true"
         />
       )}
@@ -221,7 +221,7 @@ export function PriorityBadge({ priority }: { priority: TaskPriority }) {
   const map: Record<TaskPriority, { tone: 'neutral' | 'amber' | 'rose'; dot: string }> = {
     low: { tone: 'neutral', dot: 'bg-[#5E5E6B]' },
     normal: { tone: 'neutral', dot: 'bg-[#8E8E9E]' },
-    high: { tone: 'amber', dot: 'bg-[#C8C8C8]' },
+    high: { tone: 'amber', dot: 'bg-[#FBBF24]' },
     critical: { tone: 'rose', dot: 'bg-[#F87171]' },
   };
   return (
@@ -289,7 +289,7 @@ export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInp
   return (
     <input
       className={cn(
-        'w-full h-9 px-3 bg-[#0A0A0D] border border-white/[0.12] rounded-[8px] text-[12.5px] text-[#F4F4F6] placeholder:text-[#747484] hover:border-white/[0.22] focus:outline-none focus:border-white/65 focus:ring-2 focus:ring-white/[0.12] transition-[border-color,box-shadow] duration-150 disabled:opacity-45',
+        'w-full h-9 px-3 bg-[#09090D] border border-white/[0.12] rounded-[8px] text-[12.5px] text-[#F4F4F6] placeholder:text-[#747484] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] hover:border-white/[0.22] focus:outline-none focus:border-[#38BDF8]/65 focus:ring-2 focus:ring-[#38BDF8]/[0.16] transition-[border-color,box-shadow] duration-150 disabled:opacity-45',
         className,
       )}
       {...props}
@@ -304,7 +304,7 @@ export function Textarea({
   return (
     <textarea
       className={cn(
-        'w-full p-3 bg-[#0A0A0D] border border-white/[0.12] rounded-[8px] text-[12.5px] text-[#F4F4F6] placeholder:text-[#747484] hover:border-white/[0.22] focus:outline-none focus:border-white/65 focus:ring-2 focus:ring-white/[0.12] transition-[border-color,box-shadow] duration-150 resize-y disabled:opacity-45',
+        'w-full p-3 bg-[#09090D] border border-white/[0.12] rounded-[8px] text-[12.5px] text-[#F4F4F6] placeholder:text-[#747484] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] hover:border-white/[0.22] focus:outline-none focus:border-[#38BDF8]/65 focus:ring-2 focus:ring-[#38BDF8]/[0.16] transition-[border-color,box-shadow] duration-150 resize-y disabled:opacity-45',
         className,
       )}
       {...props}
@@ -705,10 +705,10 @@ export type StatusDotKind = 'live' | 'ready' | 'done' | 'held' | 'error' | 'idle
 
 export function StatusDot({ kind, className }: { kind: StatusDotKind; className?: string }) {
   const styles: Record<StatusDotKind, string> = {
-    live: 'bg-white shadow-[0_0_7px_rgba(255,255,255,0.85)] animate-pulse',
+    live: 'bg-[#38BDF8] shadow-[0_0_7px_rgba(56,189,248,0.85)] animate-pulse',
     ready: 'bg-[#A4A4B2]',
-    done: 'bg-[#BBBBBB]',
-    held: 'bg-[#C8C8C8]',
+    done: 'bg-[#34D399]',
+    held: 'bg-[#FBBF24]',
     error: 'bg-[#F87171]',
     idle: 'bg-[#5A5A68]',
   };

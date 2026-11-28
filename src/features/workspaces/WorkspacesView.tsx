@@ -270,11 +270,11 @@ export function WorkspacesView() {
                   <div className="text-[11px] font-medium text-[#8E8E9C]">Working tree</div>
                   <div className="text-[13.5px] font-mono mt-1 tabular-nums">
                     {gitStatus?.is_dirty ? (
-                      <span className="text-[#D7D7D7]">
+                      <span className="text-[#FCD34D]">
                         {gitStatus.changed_files_count} mod · {gitStatus.untracked_files_count} new
                       </span>
                     ) : (
-                      <span className="text-[#D1D1D1]">Clean</span>
+                      <span className="text-[#6EE7B7]">Clean</span>
                     )}
                   </div>
                 </div>

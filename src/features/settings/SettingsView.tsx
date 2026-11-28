@@ -319,7 +319,7 @@ export function SettingsView() {
                         <span className="text-[12.5px] font-semibold text-[#F4F4F6]">
                           {t.label}
                         </span>
-                        {active && <Check className="w-3.5 h-3.5 text-[#BBBBBB]" aria-hidden="true" />}
+                        {active && <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />}
                       </div>
                       <p className="text-[11px] text-[#8E8E9C] mt-0.5 leading-snug">
                         {t.description}
@@ -397,8 +397,8 @@ export function SettingsView() {
               </div>
             </div>
             {importReport && (
-              <div className="px-3 py-2 rounded-[8px] bg-[#BBBBBB]/[0.08] border border-[#BBBBBB]/25 text-[12px] text-[#E3E3E3] flex items-center gap-2">
-                <Check className="w-3.5 h-3.5 shrink-0 text-[#BBBBBB]" aria-hidden="true" />
+              <div className="px-3 py-2 rounded-[8px] bg-[#34D399]/[0.08] border border-[#34D399]/25 text-[12px] text-[#A7F3D0] flex items-center gap-2">
+                <Check className="w-3.5 h-3.5 shrink-0 text-[#34D399]" aria-hidden="true" />
                 <span>
                   Restored settings, {importReport.imported_agents} agent profile
                   {importReport.imported_agents === 1 ? '' : 's'}, and{' '}

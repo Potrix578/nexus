@@ -230,7 +230,7 @@ export function BottomDock() {
                   className={cn(
                     'flex items-center justify-between gap-3 px-4 py-3 rounded-[10px] border transition-colors',
                     req.status === 'pending'
-                      ? 'nx-surface border-[#C8C8C8]/28'
+                      ? 'nx-surface border-[#FBBF24]/30'
                       : 'bg-[#0E0E12] border-white/[0.06] opacity-60',
                   )}
                 >

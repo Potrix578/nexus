@@ -44,9 +44,9 @@ function ToastCard({ toast }: { toast: Toast }) {
     toast.tone === 'error'
       ? 'bg-[#F87171]'
       : toast.tone === 'success'
-        ? 'bg-[#BBBBBB]'
+        ? 'bg-[#34D399]'
         : toast.tone === 'attention'
-          ? 'bg-[#C8C8C8]'
+          ? 'bg-[#FBBF24]'
           : 'bg-[#8E8E9C]';
 
   return (
@@ -56,12 +56,14 @@ function ToastCard({ toast }: { toast: Toast }) {
       onMouseLeave={() => setHovered(false)}
       className={cn(
         'nx-toast-in pointer-events-auto w-[340px] rounded-[12px] border bg-[#131318]/95 backdrop-blur-md',
-        'shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]',
+        'shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)]',
         toast.tone === 'error'
           ? 'border-[#F87171]/35'
           : toast.tone === 'attention'
-            ? 'border-[#C8C8C8]/30'
-            : 'border-white/[0.12]',
+            ? 'border-[#FBBF24]/35'
+            : toast.tone === 'success'
+              ? 'border-[#34D399]/30'
+              : 'border-white/[0.12]',
       )}
     >
       <div className="flex items-start gap-3 px-3.5 pt-3 pb-3">

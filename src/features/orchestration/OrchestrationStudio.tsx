@@ -218,9 +218,9 @@ export function OrchestrationStudio() {
       const failed = upState === 'failed' || upState === 'cancelled';
       const activeFlow = satisfied && downState === 'running';
       const stroke = activeFlow
-        ? '#B1B1B1'
+        ? '#38BDF8'
         : satisfied
-          ? '#BBBBBB'
+          ? '#34D399'
           : failed
             ? '#F87171'
             : '#3D3D4A';
@@ -433,7 +433,7 @@ export function OrchestrationStudio() {
               <div className="flex items-center justify-between text-[11px] text-[#8E8E9C]">
                 <span>Git CLI</span>
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 ${gitInfo?.installed ? 'text-[#BBBBBB]' : 'text-[#7F7F8E]'}`}
+                  className={`w-3.5 h-3.5 ${gitInfo?.installed ? 'text-[#34D399]' : 'text-[#7F7F8E]'}`}
                   aria-hidden="true"
                 />
               </div>
@@ -722,15 +722,15 @@ export function OrchestrationStudio() {
               <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-white/[0.08]">
                 <div className="w-20 h-1.5 bg-white/[0.08] rounded-full overflow-hidden flex">
                   <div
-                    className="h-full bg-[#BBBBBB] transition-[width] duration-300"
+                    className="h-full bg-[#34D399] transition-[width] duration-300"
                     style={{ width: pct(succeededCount) }}
                   />
                   <div
-                    className="h-full bg-[#B1B1B1] transition-[width] duration-300"
+                    className="h-full bg-[#38BDF8] transition-[width] duration-300"
                     style={{ width: pct(runningCount) }}
                   />
                   <div
-                    className="h-full bg-[#C8C8C8] transition-[width] duration-300"
+                    className="h-full bg-[#FBBF24] transition-[width] duration-300"
                     style={{ width: pct(waitingCount) }}
                   />
                   <div
@@ -865,13 +865,13 @@ export function OrchestrationStudio() {
             <MiniMap
               nodeColor={(n) => {
                 const st = (n.data as TaskNodeData | undefined)?.task.state;
-                if (st === 'running') return '#FFFFFF';
-                if (st === 'succeeded') return '#A3A3A3';
-                if (st === 'failed') return '#EF4444';
-                if (st === 'waiting_approval') return '#737373';
-                return '#333333';
+                if (st === 'running') return '#38BDF8';
+                if (st === 'succeeded') return '#34D399';
+                if (st === 'failed') return '#F87171';
+                if (st === 'waiting_approval') return '#FBBF24';
+                return '#3A3A46';
               }}
-              maskColor="rgba(6, 6, 6, 0.8)"
+              maskColor="rgba(6, 6, 8, 0.78)"
             />
           </ReactFlow>
             </>

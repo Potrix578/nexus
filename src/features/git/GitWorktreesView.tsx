@@ -161,7 +161,7 @@ export function GitWorktreesView() {
                             <div
                               className={cn(
                                 'flex items-center gap-1.5 text-[11.5px] mt-1',
-                                conflict.has ? 'text-[#FCA5A5]' : 'text-[#D1D1D1]',
+                                conflict.has ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]',
                               )}
                             >
                               {conflict.has ? (
