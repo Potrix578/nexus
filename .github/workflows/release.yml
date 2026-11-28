@@ -10,8 +10,8 @@ name: Release
 # Run it by pushing a tag (git tag v0.3.0 && git push origin v0.3.0) or from the Actions tab.
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
-#   TAURI_SIGNING_PRIVATE_KEY           contents of ~/.tauri/nexus-updater.key
-#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  contents of ~/.tauri/nexus-updater.password.txt
+#   TAURI_SIGNING_PRIVATE_KEY           contents of ~/.tauri/nexus-updater-v2.key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  contents of ~/.tauri/nexus-updater-v2.password.txt
 # Optional, for code signing later: Windows (Azure Trusted Signing) and Apple notarization secrets.
 
 on:

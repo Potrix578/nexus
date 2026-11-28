@@ -56,7 +56,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMwRUZCQzkwOTlBQzdDOTQKUldTVWZLeVprTHp2d0FZbzBuSjBHYjVnQm13b3lmbWZ1eGhFT2JqY3VzeWw1cnFjdzl5K2RLeFgK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFGQkUwMzE5MkY2NzE3RDMKUldUVEYyY3ZHUU8rcjFWVEx4c1NPRXMxWkNNNlhGNTB5RDl3SUczYzRTc0w1VmkvdjIzdlozWFkK",
       "endpoints": [
         "https://github.com/Potrix578/nexus/releases/latest/download/latest.json"
       ],
